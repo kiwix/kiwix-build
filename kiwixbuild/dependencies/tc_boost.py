@@ -1,5 +1,10 @@
+import os
+
 from .base import Dependency, ReleaseDownload, Builder
-from kiwixbuild.utils import Remotefile
+from kiwixbuild.utils import Remotefile, run_command
+
+pj = os.path.join
+
 
 class Boost(Dependency):
     dont_skip = True
@@ -14,5 +19,24 @@ class Boost(Dependency):
         )
 
     class Builder(Builder):
+        def _setup_boost_build(self, context):
+            context.try_skip(self.source_path)
+            bootstrap_script_dir = pj(self.source_path, "tools", "build")
+            bootstrap_command = [
+                pj(bootstrap_script_dir, "bootstrap.bat"),
+                "msvc"
+            ]
+            env = self.buildEnv.get_env(
+                cross_comp_flags=False, cross_compilers=False, cross_path=False
+            )
+            run_command(bootstrap_command, bootstrap_script_dir, context, env=env)
+
+            b2_self_install_command = [
+                pj(bootstrap_script_dir, "b2.exe"),
+                f"--prefix={self.buildEnv.toolchain_dir}",
+                "install"
+            ]
+            run_command(b2_self_install_command, bootstrap_script_dir, context, env=env)
+
         def build(self):
-            pass
+            self.command("setup_boost_build", self._setup_boost_build)
