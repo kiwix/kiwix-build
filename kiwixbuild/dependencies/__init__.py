@@ -29,4 +29,5 @@ from . import (
     zim_testing_suite,
     zlib,
     zstd,
+    tc_boost,
 )

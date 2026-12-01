@@ -54,4 +54,5 @@ base_deps_versions = {
     "io.qt.qtwebengine": "6.10",
     "zim-testing-suite": "0.10.0",
     "emsdk": "3.1.41",
+    "boost": "1.92.0",
 }
