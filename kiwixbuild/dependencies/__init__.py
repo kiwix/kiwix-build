@@ -29,4 +29,5 @@ from . import (
     zlib,
     zstd,
     tc_boost,
+    libtorrent,
 )

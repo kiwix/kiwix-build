@@ -55,4 +55,5 @@ base_deps_versions = {
     "zim-testing-suite": "0.10.0",
     "emsdk": "3.1.41",
     "boost": "1.92.0",
+    "libtorrent": "2.0.16",
 }

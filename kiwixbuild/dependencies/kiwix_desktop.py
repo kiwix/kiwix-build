@@ -20,7 +20,7 @@ class KiwixDesktop(Dependency):
         def get_dependencies(cls, configInfo, allDeps):
             deps = ["qt", "qtwebengine", "libkiwix", "aria2"]
             if platform.system() == "Windows":
-                deps += ["boost"]
+                deps += ["libtorrent"]
             return deps
 
         @property

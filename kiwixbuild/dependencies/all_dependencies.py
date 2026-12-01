@@ -34,6 +34,11 @@ class AllBaseDependencies(Dependency):
                         "mustache",
                         "libmicrohttpd",
                     ]
+
+                if configInfo.name.endswith("_mixed"):
+                    base_deps += [
+                        "libtorrent",
+                    ]
             else:
                 base_deps = [
                     "zlib",
