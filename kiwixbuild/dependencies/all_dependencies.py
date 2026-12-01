@@ -23,7 +23,7 @@ class AllBaseDependencies(Dependency):
                     "xapian-core",
                     "zim-testing-suite",
                     "icu4c",
-                    "boostregex",
+                    "boost",
                     "docoptcpp",
                 ]
 
