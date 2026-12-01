@@ -71,6 +71,11 @@ def parse_args():
         help="Build only the target, not its dependencies.",
     )
     parser.add_argument(
+        "--no-force-build",
+        action="store_true",
+        help="Disable forced building of targets",
+    )
+    parser.add_argument(
         "--make-dist",
         action="store_true",
         help="Build distrubution (dist) source archive",
