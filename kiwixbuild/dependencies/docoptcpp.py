@@ -30,5 +30,5 @@ class docoptcpp(Dependency):
         @classmethod
         def get_dependencies(cls, configInfo, allDeps):
             if neutralEnv("distname") == "Windows":
-                return ["boostregex"]
+                return ["boost"]
             return []

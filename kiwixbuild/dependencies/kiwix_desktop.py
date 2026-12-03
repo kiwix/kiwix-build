@@ -12,10 +12,16 @@ class KiwixDesktop(Dependency):
         git_dir = "kiwix-desktop"
 
     class Builder(QMakeBuilder):
-        dependencies = ["qt", "qtwebengine", "libkiwix", "aria2"]
         configure_env = None
 
         flatpack_build_options = {"env": {"QMAKEPATH": "/app"}}
+
+        @classmethod
+        def get_dependencies(cls, configInfo, allDeps):
+            deps = ["qt", "qtwebengine", "libkiwix", "aria2"]
+            if platform.system() == "Windows":
+                deps += ["libtorrent"]
+            return deps
 
         @property
         def make_targets(self):

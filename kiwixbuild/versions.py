@@ -33,7 +33,7 @@ release_versions = {
 
 # This is the "version" of the whole base_deps_versions dict.
 # Change this when you change base_deps_versions.
-base_deps_meta_version = "28"
+base_deps_meta_version = "29"
 
 base_deps_versions = {
     "zlib": "1.3.1",
@@ -54,4 +54,6 @@ base_deps_versions = {
     "io.qt.qtwebengine": "6.10",
     "zim-testing-suite": "0.10.0",
     "emsdk": "3.1.41",
+    "boost": "1.92.0",
+    "libtorrent": "2.0.16",
 }

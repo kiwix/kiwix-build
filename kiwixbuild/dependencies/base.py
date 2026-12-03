@@ -273,7 +273,7 @@ class Builder:
         print("  {} {} : ".format(name, self.name), end="", flush=True)
         log = pj(self._log_dir, "cmd_{}_{}.log".format(name, self.name))
         context = Context(name, log, self.target.force_native_build)
-        if self.target.force_build:
+        if not option("no_force_build") and self.target.force_build:
             context.no_skip = True
         try:
             start_time = time.time()

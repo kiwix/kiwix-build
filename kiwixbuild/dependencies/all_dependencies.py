@@ -23,7 +23,7 @@ class AllBaseDependencies(Dependency):
                     "xapian-core",
                     "zim-testing-suite",
                     "icu4c",
-                    "boostregex",
+                    "boost",
                     "docoptcpp",
                 ]
 
@@ -33,6 +33,11 @@ class AllBaseDependencies(Dependency):
                         "libcurl",
                         "mustache",
                         "libmicrohttpd",
+                    ]
+
+                if configInfo.name.endswith("_mixed"):
+                    base_deps += [
+                        "libtorrent",
                     ]
             else:
                 base_deps = [
