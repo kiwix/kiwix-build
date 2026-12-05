@@ -58,6 +58,8 @@ MAKE_RELEASE = MAKE_RELEASE and (_environ.get("GITHUB_EVENT_NAME") != "schedule"
 
 if not MAKE_RELEASE and _ref != "main":
     DEV_BRANCH = _ref
+elif _environ.get("DEV_BRANCH", "").strip():
+    DEV_BRANCH = _environ["DEV_BRANCH"].strip()
 else:
     DEV_BRANCH = None
 

@@ -11,6 +11,15 @@ env:
   # Uploads need secrets that forks don't have; see .github/scripts/common.py
   KIWIX_FILE_UPLOAD_ENABLED: ${{ github.repository == 'kiwix/kiwix-build' }}
 
+  # versions to build, as ref name: a tag or branch name
+  # /!\ missing environ defaults to `main`
+  # /!\ project names with underscores instead of dashes
+  REF_libzim: 9.8.2
+  REF_libkiwix: 14.2.1
+  REF_kiwix_tools: 3.8.2
+  REF_zim_tools: 3.8.0
+  REF_kiwix_desktop: 2.5.1
+
 jobs:
   Windows:
     strategy:
