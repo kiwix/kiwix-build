@@ -3,6 +3,8 @@ import os
 import shutil
 import time
 import platform
+import re
+from pathlib import Path
 
 from kiwixbuild.utils import (
     pj,
@@ -15,10 +17,35 @@ from kiwixbuild.utils import (
     colorize,
     copy_tree,
 )
-from kiwixbuild.versions import main_project_versions, base_deps_versions
-from kiwixbuild._global import neutralEnv, option, get_target_step
+from kiwixbuild.versions import base_deps_versions
+from kiwixbuild._global import get_project_version, neutralEnv, option, get_target_step, get_project_ref
 
 SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+
+
+def read_version_from_meson_build(fpath: Path) -> str:
+    """ project version from a meson.build file"""
+    should_look = False
+    for line in fpath.read_text().splitlines():
+        if line.strip().startswith("project('"):
+            should_look = True
+        if should_look and ")" in line:
+            should_look = False
+        if not should_look:
+            continue
+        if m := re.match(r".*version\s?:\s?'(?P<version>[\d\.]+)'\s?,", line):
+            return m.groupdict()["version"]
+    raise OSError(f"Unable to read project version from {fpath}")
+
+
+def read_version_from_qtproj(fpath: Path) -> str:
+    """ project version from QT .pro file"""
+    for line in fpath.read_text().splitlines():
+        if "VERSION" not in line.strip():
+            continue
+        if m := re.match(r'DEFINES\s*\+=\s*VERSION\s*=\s*"(?P<version>[\d\.]+)"', line):
+            return m.groupdict()["version"]
+    raise OSError(f"Unable to read project version from {fpath}")
 
 
 class _MetaDependency(type):
@@ -40,14 +67,19 @@ class Dependency(metaclass=_MetaDependency):
     def version(cls):
         if cls.name in base_deps_versions:
             return base_deps_versions[cls.name]
-        elif option("make_release"):
-            return main_project_versions.get(cls.name, None)
-        return None
+        return get_project_version(cls.name)
 
     @classmethod
     def full_name(cls):
         if cls.version():
             return "{}-{}".format(cls.name, cls.version())
+        return cls.name
+
+    @classmethod
+    def fetch_name(cls):
+        ref_version = get_project_ref(cls.name)
+        if ref_version:
+            return f"{cls.name}-{ref_version}"
         return cls.name
 
 
@@ -69,7 +101,7 @@ class Source:
 
     @property
     def source_dir(self):
-        return self.target.full_name()
+        return self.target.fetch_name()
 
     @property
     def source_path(self):
@@ -78,6 +110,16 @@ class Source:
     @property
     def _log_dir(self):
         return neutralEnv("log_dir")
+
+    def read_version(self) -> str:
+        sp = Path(self.source_path)
+        msb = sp / "meson.build"
+        if msb.exists():
+            return read_version_from_meson_build(msb)
+        for qtp in sp.glob("*.pro"):
+            return read_version_from_qtproj(qtp)
+        
+        raise OSError(f"Couldn't read version from {self.name} source")
 
     def _patch(self, context):
         context.try_skip(self.source_path)
@@ -166,19 +208,11 @@ class ReleaseDownload(Source):
 
 
 class GitClone(Source):
-    base_git_ref = "main"
     force_full_clone = False
 
     @property
-    def release_git_ref(self):
-        return main_project_versions.get(self.name, self.base_git_ref)
-
-    @property
     def source_dir(self):
-        if option("make_release"):
-            return "{}_release".format(self.git_dir)
-        else:
-            return self.git_dir
+        return f"{self.git_dir}-{self.git_ref}"
 
     @property
     def git_path(self):
@@ -186,10 +220,7 @@ class GitClone(Source):
 
     @property
     def git_ref(self):
-        if option("make_release"):
-            return self.release_git_ref
-        else:
-            return self.base_git_ref
+        return get_project_ref(self.name)
 
     def _git_init(self, context):
         if option("fast_clone") and self.force_full_clone == False:
@@ -263,7 +294,7 @@ class Builder:
 
     @property
     def build_path(self):
-        return pj(self.buildEnv.build_dir, self.target.full_name())
+        return pj(self.buildEnv.build_dir, self.target.fetch_name())
 
     @property
     def _log_dir(self):
@@ -359,7 +390,7 @@ class TcCopyBuilder(Builder):
 
     @property
     def build_path(self):
-        return pj(self.buildEnv.toolchain_dir, self.target.full_name())
+        return pj(self.buildEnv.toolchain_dir, self.target.fetch_name())
 
     def build(self):
         self.command("copy", self._copy)

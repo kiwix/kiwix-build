@@ -3,13 +3,20 @@
 import os, sys
 import argparse
 
+
+
 from .dependencies import Dependency
 from .configs import ConfigInfo
 from .builder import Builder
+
+
 from .flatpak_builder import FlatpakBuilder
 from . import _global
 from . import buildenv
+from .versions import release_versions
 
+def get_default_ref_from_env(project: str) -> str:
+    return os.getenv(f"REF_{project.replace('-', '_')}") or "main"
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -146,6 +153,15 @@ def parse_args():
     subgroup.add_argument(
         "--get-build-dir", action="store_true", help="Print the output directory."
     )
+
+    versions = parser.add_argument_group("versions", description="Specify versions of our projects to pull")
+    for project in release_versions:
+        versions.add_argument(
+            f"--with-{project}",
+            dest=f"ref_{project.replace('-', '_')}",
+            default=get_default_ref_from_env(project),
+            help=f"{project} version to fecth andbuild.\nDefaults to `{get_default_ref_from_env(project)}` or REF_{project.replace('-', '_')} environ")
+
     options = parser.parse_args()
 
     if not options.android_arch:

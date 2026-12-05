@@ -13,9 +13,9 @@ import requests
 
 from build_definition import get_platform_name, get_dependency_archive_name
 
+from kiwixbuild._global import get_project_version
 from kiwixbuild.dependencies.apple_xcframework import AppleXCFramework
 from kiwixbuild.versions import (
-    main_project_versions,
     release_versions,
     base_deps_versions,
 )
@@ -70,7 +70,9 @@ FLATPAK_HTTP_GIT_REMOTE = "https://github.com/flathub/org.kiwix.desktop.git"
 FLATPAK_GIT_REMOTE = "git@github.com:flathub/org.kiwix.desktop.git"
 
 
-def major_version(version: str) -> str:
+def major_version(version: str | None) -> str:
+    if not version:
+        raise ValueError(f"Unable to read major from {version}")
     return version.split(".")[0]
 
 
@@ -119,26 +121,26 @@ EXPORT_FILES = {
             *lib_prefix("libzim.a" if COMPILE_CONFIG != "wasm" else "*.a"),
             *lib_prefix("libzim.so"),
             *lib_prefix(
-                "libzim.so.{version}".format(version=main_project_versions["libzim"])
+                "libzim.so.{version}".format(version=get_project_version("libzim"))
             ),
             *lib_prefix(
                 "libzim.so.{version}".format(
-                    version=major_version(main_project_versions["libzim"])
+                    version=major_version(get_project_version("libzim"))
                 )
             ),
             ## MacOS
             "lib/libzim.{}.dylib".format(
-                major_version(main_project_versions["libzim"])
+                major_version(get_project_version("libzim"))
             ),
             "lib/libzim.dylib",
             "lib/*/libzim.pc",
             ## Windows
             "bin/zim-{version}.dll".format(
-                version=major_version(main_project_versions["libzim"])
+                version=major_version(get_project_version("libzim"))
             ),
             "bin/icu*.dll",
             "bin/zim-{version}.pdb".format(
-                version=major_version(main_project_versions["libzim"])
+                version=major_version(get_project_version("libzim"))
             ),
             "lib/zim.lib",
             ## Includes and others
@@ -154,20 +156,20 @@ EXPORT_FILES = {
             "lib/CoreKiwix.xcframework/",
             "lib/*/libkiwix.so",
             "lib/*/libkiwix.so.{version}".format(
-                version=main_project_versions["libkiwix"]
+                version=get_project_version("libkiwix")
             ),
             "lib/*/libkiwix.so.{version}".format(
-                version=major_version(main_project_versions["libkiwix"])
+                version=major_version(get_project_version("libkiwix"))
             ),
             "lib/libkiwix.{}.dylib".format(
-                major_version(main_project_versions["libkiwix"])
+                major_version(get_project_version("libkiwix"))
             ),
             "bin/kiwix-{version}.dll".format(
-                version=major_version(main_project_versions["libkiwix"])
+                version=major_version(get_project_version("libkiwix"))
             ),
             "bin/icu*.dll",
             "bin/kiwix-{version}.pdb".format(
-                version=major_version(main_project_versions["libkiwix"])
+                version=major_version(get_project_version("libkiwix"))
             ),
             "lib/kiwix.lib",
             "lib/libkiwix.dylib",
@@ -479,7 +481,7 @@ def make_deps_archive(target=None, name=None, full=False):
 
 
 def get_postfix(project):
-    postfix = main_project_versions[project]
+    postfix = get_project_version(project)
     extra = release_versions.get(project)
     if extra:
         postfix = "{}-{}".format(postfix, extra)
