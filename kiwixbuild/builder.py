@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import sys
 from collections import OrderedDict
 from .buildenv import *
@@ -14,7 +16,8 @@ from ._global import (
     get_target_step,
     target_steps,
     set_project_version,
-    get_project_version
+    get_project_version,
+    project_versions
 )
 from . import _global
 
@@ -119,6 +122,10 @@ class Builder:
         if option("skip_source_prepare"):
             print(colorize("SKIP"))
 
+    def export_project_versions(self):
+        fpath = Path(neutralEnv("source_dir")) / "latest_run.json"
+        fpath.write_text(json.dumps(project_versions()))
+
     def build(self):
         builderDefs = (tDef for tDef in target_steps() if tDef[0] != "source")
         for builderDef in builderDefs:
@@ -218,6 +225,7 @@ class Builder:
                 config.finalize_setup()
             print("[PREPARE]")
             self.prepare_sources()
+            self.export_project_versions()
             print("[BUILD]")
             self.build()
             # No error, clean intermediate file at end of build if needed.

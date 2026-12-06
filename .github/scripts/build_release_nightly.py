@@ -16,6 +16,7 @@ from common import (
     COMPILE_CONFIG,
     MAKE_RELEASE,
     notarize_macos_build,
+    read_versions_from_fs,
 )
 
 from build_definition import select_build_targets, BUILD, PUBLISH, SOURCE_PUBLISH
@@ -33,6 +34,8 @@ if MAKE_RELEASE:
 
 for target in TARGETS:
     run_kiwix_build(target, config=COMPILE_CONFIG, make_release=MAKE_RELEASE)
+    # read project versions guess in kiwix-build via its JSON export
+    read_versions_from_fs()
     if target == "kiwix-desktop":
         archive = create_desktop_image(make_release=MAKE_RELEASE)
     else:
