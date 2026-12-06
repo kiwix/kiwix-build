@@ -191,6 +191,75 @@ def get_export_files(project: str) -> tuple[Path, tuple[str, ...]]:
     raise ValueError(f"No export files for {project}")
 
 
+def get_lib_prefix(platform_name):
+    """ relative libraries install folder/tree for platform"""
+    return {
+        "linux-armv6": "lib/armv6-rpi-linux-gnueabihf/",
+        "linux-armv8": "lib/armv8-rpi3-linux-gnueabihf/",
+        "linux-x86_64": "lib/x86_64-linux-gnu/",
+        "linux-x86_64-musl": "lib/x86_64-linux-musl/",
+        "linux-aarch64": "lib/aarch64-rpi3-linux-gnu/",
+        "linux-aarch64-musl": "lib/aarch64-linux-musl/",
+        "linux-x86_64-manylinux": "lib64/",
+        "linux-aarch64-manylinux": "lib64/",
+    }.get(platform_name, "lib/")
+
+
+def validate_archive(project, make_release, platform_name, base_dir, files_to_archive):
+    """ ensure to-be-created archive meets requirements"""
+    class InvalidArchiveError(OSError):
+        ...
+
+    osname = platform_name.split("-", 1)[0]
+    icu_major = major_version(base_deps_versions["icu4c"])
+
+    expected_files: list[str] = []
+    missing_paths: list[str] = []
+    
+    match project:
+        case "libzim":
+            version = get_project_version("libzim")
+            major = major_version(version)
+
+            expected_files += [
+                "include/zim/zim.h",
+            ]
+
+            # android and wasm are read-only
+            if osname not in ("android", "wasm"):
+                expected_files += [
+                    "include/zim/writer/creator.h",
+                ]
+
+            if osname == "macos":
+                expected_files += [
+                    f"lib/libzim.{major}.dylib",
+                    "lib/libzim.dylib",
+                ]
+
+            if osname == "linux" and COMPILE_CONFIG == "native_mixed":
+                lib_prefix = get_lib_prefix(platform_name)
+                expected_files += [
+                    f"{lib_prefix}libzim.so",
+                    f"{lib_prefix}libzim.so.{version}", 
+                    f"{lib_prefix}libzim.so.{major}",
+                ]
+
+            if osname == "win":
+                expected_files += [
+                    f"bin/zim-{major}.dll",
+                    f"bin/icuuc{icu_major}.dll",
+                    f"bin/icutu{icu_major}.dll",
+                    f"bin/icuio{icu_major}.dll",
+                    f"bin/icuin{icu_major}.dll",
+                    f"bin/icudt{icu_major}.dll",
+                    "lib/zim.lib",
+                ]
+
+    if missing_paths := [path for path in expected_files if base_dir.joinpath(path) not in files_to_archive]:
+        raise InvalidArchiveError(f"Missing mandatory file(s): {','.join(missing_paths)}")
+
+
 DATE = date.today().isoformat()
 
 
@@ -558,6 +627,7 @@ def make_archive(project, make_release):
 
     archive = TMP_DIR / "{}{}".format(archive_name, archive_ext)
     print_message("create archive {} with {}", archive, files_to_archive)
+    validate_archive(project, make_release, platform_name, base_dir, files_to_archive)
     with open_archive(archive) as arch:
         for f in files_to_archive:
             archive_add(arch, f)
