@@ -91,99 +91,105 @@ def lib_prefix(file):
         yield "lib/*/" + file
 
 
-# We have build everything. Now create archives for public deployement.
-EXPORT_FILES = {
-    "kiwix-tools": (
-        INSTALL_DIR / "bin",
-        [f + BIN_EXT for f in ("kiwix-manage", "kiwix-search", "kiwix-serve")]
-        + ["icu*.dll"],
-    ),
-    "zim-tools": (
-        INSTALL_DIR / "bin",
-        [
-            f + BIN_EXT
-            for f in (
-                "zimbench",
-                "zimcheck",
-                "zimdump",
-                "zimsearch",
-                "zimdiff",
-                "zimpatch",
-                "zimsplit",
-                "zimwriterfs",
-                "zimrecreate",
+def get_export_files(project: str) -> tuple[Path, tuple[str, ...]]:
+    """ base dir and files to export patterns for a project """
+    match project:
+        case "kiwix-tools":
+            return (
+                INSTALL_DIR / "bin",
+                tuple([f + BIN_EXT for f in ("kiwix-manage", "kiwix-search", "kiwix-serve")]
+                + ["icu*.dll"])
             )
-        ]
-        + ["icu*.dll"],
-    ),
-    "libzim": (
-        INSTALL_DIR,
-        (
-            ## Linux
-            # We need to package all dependencies (`*.a`) on wasm
-            *lib_prefix("libzim.a" if COMPILE_CONFIG != "wasm" else "*.a"),
-            *lib_prefix("libzim.so"),
-            *lib_prefix(
-                "libzim.so.{version}".format(version=get_project_version("libzim"))
-            ),
-            *lib_prefix(
-                "libzim.so.{version}".format(
-                    version=major_version(get_project_version("libzim"))
+        case "zim-tools":
+            return (
+                INSTALL_DIR / "bin",
+                tuple([
+                    f + BIN_EXT
+                    for f in (
+                        "zimbench",
+                        "zimcheck",
+                        "zimdump",
+                        "zimsearch",
+                        "zimdiff",
+                        "zimpatch",
+                        "zimsplit",
+                        "zimwriterfs",
+                        "zimrecreate",
+                    )
+                ]
+                + ["icu*.dll"])
+            )
+        case "libzim":
+            return (
+                INSTALL_DIR,
+                (
+                    ## Linux
+                    # We need to package all dependencies (`*.a`) on wasm
+                    *lib_prefix("libzim.a" if COMPILE_CONFIG != "wasm" else "*.a"),
+                    *lib_prefix("libzim.so"),
+                    *lib_prefix(
+                        "libzim.so.{version}".format(version=get_project_version("libzim"))
+                    ),
+                    *lib_prefix(
+                        "libzim.so.{version}".format(
+                            version=major_version(get_project_version("libzim"))
+                        )
+                    ),
+                    ## MacOS
+                    "lib/libzim.{}.dylib".format(
+                        major_version(get_project_version("libzim"))
+                    ),
+                    "lib/libzim.dylib",
+                    "lib/*/libzim.pc",
+                    ## Windows
+                    "bin/zim-{version}.dll".format(
+                        version=major_version(get_project_version("libzim"))
+                    ),
+                    "bin/icu*.dll",
+                    "bin/zim-{version}.pdb".format(
+                        version=major_version(get_project_version("libzim"))
+                    ),
+                    "lib/zim.lib",
+                    ## Includes and others
+                    "include/zim/**/*.h",
+                    "share/icu/{}/icudt{}l.dat".format(
+                        base_deps_versions["icu4c"], major_version(base_deps_versions["icu4c"])
+                    ),
                 )
-            ),
-            ## MacOS
-            "lib/libzim.{}.dylib".format(
-                major_version(get_project_version("libzim"))
-            ),
-            "lib/libzim.dylib",
-            "lib/*/libzim.pc",
-            ## Windows
-            "bin/zim-{version}.dll".format(
-                version=major_version(get_project_version("libzim"))
-            ),
-            "bin/icu*.dll",
-            "bin/zim-{version}.pdb".format(
-                version=major_version(get_project_version("libzim"))
-            ),
-            "lib/zim.lib",
-            ## Includes and others
-            "include/zim/**/*.h",
-            "share/icu/{}/icudt{}l.dat".format(
-                base_deps_versions["icu4c"], major_version(base_deps_versions["icu4c"])
-            ),
-        ),
-    ),
-    "libkiwix": (
-        INSTALL_DIR,
-        (
-            "lib/CoreKiwix.xcframework/",
-            "lib/*/libkiwix.so",
-            "lib/*/libkiwix.so.{version}".format(
-                version=get_project_version("libkiwix")
-            ),
-            "lib/*/libkiwix.so.{version}".format(
-                version=major_version(get_project_version("libkiwix"))
-            ),
-            "lib/libkiwix.{}.dylib".format(
-                major_version(get_project_version("libkiwix"))
-            ),
-            "bin/kiwix-{version}.dll".format(
-                version=major_version(get_project_version("libkiwix"))
-            ),
-            "bin/icu*.dll",
-            "bin/kiwix-{version}.pdb".format(
-                version=major_version(get_project_version("libkiwix"))
-            ),
-            "lib/kiwix.lib",
-            "lib/libkiwix.dylib",
-            "lib/*/libkiwix.pc",
-            "include/kiwix/**/*.h",
-            "share/icu/{}/icudt{}l.dat".format(
-                base_deps_versions["icu4c"], major_version(base_deps_versions["icu4c"])
-            ),
-        ),
-    ),
-}
+            )
+        case "libkiwix":
+            return (
+                INSTALL_DIR,
+                (
+                    "lib/CoreKiwix.xcframework/",
+                    "lib/*/libkiwix.so",
+                    "lib/*/libkiwix.so.{version}".format(
+                        version=get_project_version("libkiwix")
+                    ),
+                    "lib/*/libkiwix.so.{version}".format(
+                        version=major_version(get_project_version("libkiwix"))
+                    ),
+                    "lib/libkiwix.{}.dylib".format(
+                        major_version(get_project_version("libkiwix"))
+                    ),
+                    "bin/kiwix-{version}.dll".format(
+                        version=major_version(get_project_version("libkiwix"))
+                    ),
+                    "bin/icu*.dll",
+                    "bin/kiwix-{version}.pdb".format(
+                        version=major_version(get_project_version("libkiwix"))
+                    ),
+                    "lib/kiwix.lib",
+                    "lib/libkiwix.dylib",
+                    "lib/*/libkiwix.pc",
+                    "include/kiwix/**/*.h",
+                    "share/icu/{}/icudt{}l.dat".format(
+                        base_deps_versions["icu4c"], major_version(base_deps_versions["icu4c"])
+                    ),
+                )
+            )
+    raise ValueError(f"No export files for {project}")
+
 
 DATE = date.today().isoformat()
 
@@ -516,7 +522,7 @@ def make_archive(project, make_release):
         return None
 
     try:
-        base_dir, export_files = EXPORT_FILES[project]
+        base_dir, export_files = get_export_files(project)
     except KeyError:
         # No binary files to export
         return None
@@ -651,7 +657,7 @@ def update_flathub_git():
 
 
 def fix_macos_rpath(project):
-    base_dir, export_files = EXPORT_FILES[project]
+    base_dir, export_files = get_export_files(project)
     for file in filter(lambda f: f.endswith(".dylib"), export_files):
         lib = base_dir / file
         if lib.is_symlink():
@@ -732,7 +738,7 @@ def notarize_macos_build(project):
         return
 
     # currently only supports libzim use case: sign every dylib
-    base_dir, export_files = EXPORT_FILES[project]
+    base_dir, export_files = get_export_files(project)
     filepaths = [
         base_dir.joinpath(file)
         for file in filter(lambda f: f.endswith(".dylib"), export_files)
