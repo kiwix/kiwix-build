@@ -1,4 +1,5 @@
 import os
+import json
 from os import environ as _environ
 from pathlib import Path, PurePosixPath
 from datetime import date
@@ -13,7 +14,7 @@ import requests
 
 from build_definition import get_platform_name, get_dependency_archive_name
 
-from kiwixbuild._global import get_project_version
+from kiwixbuild._global import get_project_version, get_target_step, set_project_version
 from kiwixbuild.dependencies.apple_xcframework import AppleXCFramework
 from kiwixbuild.versions import (
     release_versions,
@@ -798,3 +799,12 @@ def notarize_macos_build(project):
         ["/usr/sbin/spctl", "--assess", "-vv", "--type", "install", filepaths[-1]],
         env=os.environ,
     )
+
+
+def read_versions_from_fs():
+    """ read the kiwix-build versions export JSON in SOURCE folder """
+    fpath = SOURCE_DIR / "latest_run.json"
+    for project, version in json.loads(fpath.read_text()).items():
+        set_project_version(project, version)
+
+    
