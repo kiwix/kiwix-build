@@ -77,7 +77,7 @@ class Dependency(metaclass=_MetaDependency):
 
     @classmethod
     def fetch_name(cls):
-        if ref_version := get_project_ref(cls.name)
+        if ref_version := get_project_ref(cls.name):
             return f"{cls.name}-{ref_version}"
         return cls.full_name()
 
