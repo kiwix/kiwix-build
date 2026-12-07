@@ -8,11 +8,14 @@ from common import (
     upload,
     COMPILE_CONFIG,
     DEV_BRANCH,
+    read_versions_from_fs,
 )
 from build_definition import select_build_targets, DEPS
 
 for target in select_build_targets(DEPS):
     run_kiwix_build(target, config=COMPILE_CONFIG, build_deps_only=True)
+    # read project versions guess in kiwix-build via its JSON export
+    read_versions_from_fs()
     archive_file = make_deps_archive(target=target)
     if DEV_BRANCH:
         destination = "/data/tmp/ci/dev_preview/" + DEV_BRANCH
