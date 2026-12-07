@@ -191,6 +191,20 @@ def get_export_files(project: str) -> tuple[Path, tuple[str, ...]]:
     raise ValueError(f"No export files for {project}")
 
 
+def get_lib_prefix(platform_name):
+    """ relative libraries install folder/tree for platform"""
+    return {
+        "linux-x86_64": "lib/x86_64-linux-gnu/",
+        "linux-armv8": "lib/armv8-rpi3-linux-gnueabihf/",
+        "linux-aarch64": "lib/aarch64-rpi3-linux-gnu",
+        "linux-aarch64-musl": "lib/aarch64-linux-musl",
+        "linux-x86_64-musl": "lib/x86_64-linux-musl",
+        "linux-x86_64-manylinux": "lib64/",
+        "linux-aarch64-manylinux": "lib64/",
+
+    }.get(platform_name, "lib/")
+
+
 def validate_archive(project, make_release, platform_name, base_dir, files_to_archive):
     """ ensure to-be-created archive meets requirements"""
     class InvalidArchiveError(OSError):
@@ -223,11 +237,12 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
                     "lib/libzim.dylib",
                 ]
 
-            if osname == "linux":
+            if osname == "linux" and COMPILE_CONFIG == "native_mixed":
+                lib_prefix = get_lib_prefix(platform_name)
                 expected_files += [
-                    lib_prefix("libzim.so"),
-                    lib_prefix(f"libzim.so.{version}"),
-                    lib_prefix(f"libzim.so.{major}"),
+                    f"{lib_prefix}libzim.so",
+                    f"{lib_prefix}libzim.so.{version}", 
+                    f"{lib_prefix}libzim.so.{major}",
                 ]
 
             if osname == "win":
@@ -241,8 +256,7 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
                     "lib/zim.lib",
                 ]
 
-    missing_paths = [path for path in expected_files if base_dir.joinpath(path) not in files_to_archive]
-    if missing_paths:
+    if missing_paths := [path for path in expected_files if base_dir.joinpath(path) not in files_to_archive]:
         raise InvalidArchiveError(f"Missing mandatory file(s): {','.join(missing_paths)}")
 
 
