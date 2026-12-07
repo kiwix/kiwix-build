@@ -14,7 +14,7 @@ import requests
 
 from build_definition import get_platform_name, get_dependency_archive_name
 
-from kiwixbuild._global import get_project_version, get_target_step, set_project_version
+from kiwixbuild._global import get_project_ref, get_project_version, get_target_step, set_project_version
 from kiwixbuild.dependencies.apple_xcframework import AppleXCFramework
 from kiwixbuild.versions import (
     release_versions,
@@ -636,12 +636,12 @@ def make_archive(project, make_release):
 
 def create_desktop_image(make_release):
     print_message("creating desktop image")
+
     if make_release:
         postfix = get_postfix("kiwix-desktop")
-        src_dir = SOURCE_DIR / "kiwix-desktop_release"
     else:
         postfix = DATE
-        src_dir = SOURCE_DIR / "kiwix-desktop"
+    src_dir = SOURCE_DIR / f"kiwix-desktop-{get_project_ref('kiwix-desktop') or 'main'}"
 
     if COMPILE_CONFIG == "flatpak":
         build_path = BASE_DIR / "org.kiwix.desktop.flatpak"
