@@ -209,8 +209,13 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
 
             expected_files += [
                 "include/zim/zim.h",
-                "include/zim/writer/creator.h",
             ]
+
+            # android and wasm are read-only
+            if osname not in ("android", "wasm"):
+                expected_files += [
+                    "include/zim/writer/creator.h",
+                ]
 
             if osname == "macos":
                 expected_files += [
