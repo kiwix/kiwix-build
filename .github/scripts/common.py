@@ -16,6 +16,7 @@ from build_definition import get_platform_name, get_dependency_archive_name
 
 from kiwixbuild._global import get_project_version, get_target_step, set_project_version, target_steps
 from kiwixbuild.dependencies.apple_xcframework import AppleXCFramework
+from kiwixbuild.dependencies.icu4c import Icu
 from kiwixbuild.versions import (
     release_versions,
     base_deps_versions,
@@ -211,7 +212,9 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
         ...
 
     osname = platform_name.split("-", 1)[0]
-    icu_major = major_version(base_deps_versions["icu4c"])
+    # Icu is not respecting base_deps_versions
+    # major_version(base_deps_versions["icu4c"])
+    icu_major = Icu.major
 
     expected_files: list[str] = []
     missing_paths: list[str] = []
