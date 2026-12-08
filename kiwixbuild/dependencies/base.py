@@ -219,7 +219,7 @@ class GitClone(Source):
 
     @property
     def git_ref(self):
-        return get_project_ref(self.name)
+        return get_project_ref(self.name) or "main"
 
     def _git_init(self, context):
         if option("fast_clone") and self.force_full_clone == False:
