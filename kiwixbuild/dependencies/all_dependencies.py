@@ -56,4 +56,10 @@ class AllBaseDependencies(Dependency):
                 if configInfo.build not in ("android", "ios", "macos"):
                     # For zimtools
                     base_deps += ["docoptcpp", "libmagic", "gumbo"]
+                    # kiwix-desktop is only built with native_dyn, and not on Darwin
+                    if (
+                        configInfo.name == "native_dyn"
+                        and neutralEnv("distname") != "Darwin"
+                    ):
+                        base_deps += ["libtorrent"]
             return base_deps

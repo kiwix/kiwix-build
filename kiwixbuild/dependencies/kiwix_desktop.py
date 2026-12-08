@@ -19,7 +19,9 @@ class KiwixDesktop(Dependency):
         @classmethod
         def get_dependencies(cls, configInfo, allDeps):
             deps = ["qt", "qtwebengine", "libkiwix"]
-            if platform.system() == "Windows":
+            # The flatpak manifest has its own libtorrent module
+            # (see flatpak_builder.py)
+            if configInfo.name != "flatpak" and platform.system() in ("Windows", "Linux"):
                 deps += ["libtorrent"]
             return deps
 
