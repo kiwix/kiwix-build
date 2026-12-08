@@ -253,21 +253,16 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
                 if has_dyn:
                     expected_files += [
                         f"bin/zim-{major}.dll",
-                        f"bin/icuuc{icu_major}.dll",
-                        f"bin/icutu{icu_major}.dll",
-                        f"bin/icuio{icu_major}.dll",
-                        f"bin/icuin{icu_major}.dll",
-                        f"bin/icudt{icu_major}.dll",
                         "lib/zim.lib",
                     ]
-                else:
-                    expected_files += [
-                        f"bin/icuuc{icu_major}.dll",
-                        f"bin/icutu{icu_major}.dll",
-                        f"bin/icuio{icu_major}.dll",
-                        f"bin/icuin{icu_major}.dll",
-                        f"bin/icudt{icu_major}.dll",
-                    ]
+
+                expected_files += [
+                    f"bin/icuuc{icu_major}.dll",
+                    f"bin/icutu{icu_major}.dll",
+                    f"bin/icuio{icu_major}.dll",
+                    f"bin/icuin{icu_major}.dll",
+                    f"bin/icudt{icu_major}.dll",
+                ]
 
     if missing_paths := [path for path in expected_files if base_dir.joinpath(path) not in files_to_archive]:
         raise InvalidArchiveError(f"Missing mandatory file(s): {','.join(missing_paths)}")
