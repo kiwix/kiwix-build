@@ -322,8 +322,8 @@ class Builder:
             module["buildsystem"] = self.flatpak_buildsystem
         if getattr(self, "subsource_dir", None):
             module["subdir"] = self.subsource_dir
-        if getattr(self, "flatpack_build_options", None):
-            module["build-options"] = self.flatpack_build_options
+        if getattr(self, "flatpak_build_options", None):
+            module["build-options"] = self.flatpak_build_options
         if getattr(self, "configure_options", ""):
             module["config-opts"] = list(self.configure_options)
 
@@ -485,7 +485,7 @@ class CMakeBuilder(MakeBuilder):
 
     def set_flatpak_buildsystem(self, module):
         super().set_flatpak_buildsystem(module)
-        module["buildir"] = True
+        module["builddir"] = True
 
 
 class QMakeBuilder(MakeBuilder):
