@@ -650,11 +650,11 @@ def make_archive(project, make_release):
 def create_desktop_image(make_release):
     print_message("creating desktop image")
 
-    source = [tDef for tDef in target_steps() if tDef[0] == "source" and tDef[1] == "kiwix-desktop"].pop()
     if make_release:
         postfix = get_postfix("kiwix-desktop")
     else:
         postfix = DATE
+    src_dir = SOURCE_DIR / f"kiwix-desktop-{get_project_version('kiwix-desktop') or 'main'}"
 
     if COMPILE_CONFIG == "flatpak":
         build_path = BASE_DIR / "org.kiwix.desktop.flatpak"
@@ -682,7 +682,7 @@ def create_desktop_image(make_release):
         command = [
             KBUILD_SOURCE_DIR / "scripts" / "create_kiwix-desktop_appImage.sh",
             str(INSTALL_DIR),
-            str(source.source_dir),
+            str(src_dir),
             str(HOME / "AppDir"),
         ]
         env = dict(os.environ)
