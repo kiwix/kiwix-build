@@ -212,6 +212,7 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
         ...
 
     osname = platform_name.split("-", 1)[0]
+    has_dyn = COMPILE_CONFIG.rsplit("_", 1)[-1] in ("dyn", "mixed")
     # Icu is not respecting base_deps_versions
     # major_version(base_deps_versions["icu4c"])
     icu_major = Icu.major
@@ -240,7 +241,7 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
                     "lib/libzim.dylib",
                 ]
 
-            if osname == "linux" and COMPILE_CONFIG == "native_mixed":
+            if osname == "linux" and has_dyn:
                 lib_prefix = get_lib_prefix(platform_name)
                 expected_files += [
                     f"{lib_prefix}libzim.so",
@@ -249,15 +250,24 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
                 ]
 
             if osname == "win":
-                expected_files += [
-                    f"bin/zim-{major}.dll",
-                    f"bin/icuuc{icu_major}.dll",
-                    f"bin/icutu{icu_major}.dll",
-                    f"bin/icuio{icu_major}.dll",
-                    f"bin/icuin{icu_major}.dll",
-                    f"bin/icudt{icu_major}.dll",
-                    "lib/zim.lib",
-                ]
+                if has_dyn:
+                    expected_files += [
+                        f"bin/zim-{major}.dll",
+                        f"bin/icuuc{icu_major}.dll",
+                        f"bin/icutu{icu_major}.dll",
+                        f"bin/icuio{icu_major}.dll",
+                        f"bin/icuin{icu_major}.dll",
+                        f"bin/icudt{icu_major}.dll",
+                        "lib/zim.lib",
+                    ]
+                else:
+                    expected_files += [
+                        f"bin/icuuc{icu_major}.dll",
+                        f"bin/icutu{icu_major}.dll",
+                        f"bin/icuio{icu_major}.dll",
+                        f"bin/icuin{icu_major}.dll",
+                        f"bin/icudt{icu_major}.dll",
+                    ]
 
     if missing_paths := [path for path in expected_files if base_dir.joinpath(path) not in files_to_archive]:
         raise InvalidArchiveError(f"Missing mandatory file(s): {','.join(missing_paths)}")
