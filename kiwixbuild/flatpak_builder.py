@@ -248,9 +248,6 @@ class FlatpakBuilder:
                     command = {"type": "shell", "commands": [source.flatpak_command]}
                     module_sources.append(command)
 
-                if stepDef[1] in release_versions:
-                    set_project_version(stepDef[1], source.read_version())
-
             else:
                 builder = get_target_step(stepDef)
                 builder.set_flatpak_buildsystem(module)
