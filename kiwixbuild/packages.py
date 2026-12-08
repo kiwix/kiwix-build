@@ -29,7 +29,6 @@ _debian_qt5 = {
     "libmicrohttpd": ["libmicrohttpd-dev", "ccache"],
     "qt": ["libqt5gui5", "qtbase5-dev", "qt5-default"],
     "qtwebengine": ["qtwebengine5-dev"],
-    "aria2": ["aria2"],
 }
 
 _debian_qt6 = {
@@ -39,7 +38,6 @@ _debian_qt6 = {
     "libmicrohttpd": ["libmicrohttpd-dev", "ccache"],
     "qt": ["qt6-base-dev", "qt6-base-dev-tools", "libqt6webenginecore6-bin", "libqt6svg6", "qtchooser"],
     "qtwebengine": ["qt6-webengine-dev"],
-    "aria2": ["aria2"],
 }
 
 PACKAGE_NAME_MAPPERS = {
@@ -66,7 +64,6 @@ PACKAGE_NAME_MAPPERS = {
         "zimlib": None,
         "file": ["file-devel"],
         "gumbo": ["gumbo-parser-devel"],
-        "aria2": ["aria2"],
         "qt": ["qt5-qtbase-devel", "qt5-qtsvg"],
         "qtwebengine": ["qt5-qtwebengine-devel"],
     },

@@ -37,8 +37,6 @@ shutil.copy2(install_dir / "bin" / "kiwix-desktop.exe", out_dir)
 subprocess.run(["windeployqt", "--compiler-runtime", str(out_dir)], check=True)
 
 
-shutil.copy2(static_dir / "bin" / "aria2c.exe", out_dir)
-
 for dll in (static_dir / "bin").glob("*.dll"):
     shutil.copy2(dll, out_dir)
 

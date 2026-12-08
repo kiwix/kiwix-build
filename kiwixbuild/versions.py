@@ -47,7 +47,6 @@ base_deps_versions = {
     "libmicrohttpd": "0.9.76",
     "gumbo": "0.14.1",
     "icu4c": "73.2",
-    "libaria2": "1.37.0",
     "libmagic": "5.44",
     "android-ndk": "r23c",
     "org.kde": "6.10",

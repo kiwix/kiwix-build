@@ -56,11 +56,4 @@ class AllBaseDependencies(Dependency):
                 if configInfo.build not in ("android", "ios", "macos"):
                     # For zimtools
                     base_deps += ["docoptcpp", "libmagic", "gumbo"]
-                    if (
-                        configInfo.build == "native"
-                        and neutralEnv("distname") != "Darwin"
-                    ):
-                        # We compile kiwix-desktop only on native and not on `Darwin`
-                        # So we need aria2 only there
-                        base_deps += ["aria2"]
             return base_deps
