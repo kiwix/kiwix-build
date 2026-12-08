@@ -195,14 +195,14 @@ def get_export_files(project: str) -> tuple[Path, tuple[str, ...]]:
 def get_lib_prefix(platform_name):
     """ relative libraries install folder/tree for platform"""
     return {
-        "linux-x86_64": "lib/x86_64-linux-gnu/",
+        "linux-armv6": "lib/armv6-rpi-linux-gnueabihf/",
         "linux-armv8": "lib/armv8-rpi3-linux-gnueabihf/",
-        "linux-aarch64": "lib/aarch64-rpi3-linux-gnu",
-        "linux-aarch64-musl": "lib/aarch64-linux-musl",
-        "linux-x86_64-musl": "lib/x86_64-linux-musl",
+        "linux-x86_64": "lib/x86_64-linux-gnu/",
+        "linux-x86_64-musl": "lib/x86_64-linux-musl/",
+        "linux-aarch64": "lib/aarch64-rpi3-linux-gnu/",
+        "linux-aarch64-musl": "lib/aarch64-linux-musl/",
         "linux-x86_64-manylinux": "lib64/",
         "linux-aarch64-manylinux": "lib64/",
-
     }.get(platform_name, "lib/")
 
 
