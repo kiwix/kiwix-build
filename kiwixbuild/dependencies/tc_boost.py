@@ -20,7 +20,8 @@ class Boost(Dependency):
 
     class Builder(Builder):
         def _setup_boost_build(self, context):
-            context.try_skip(self.source_path)
+            # b2 is installed per config, while the sources are shared
+            context.try_skip(self.buildEnv.toolchain_dir)
             bootstrap_script_dir = pj(self.source_path, "tools", "build")
             bootstrap_command = [
                 pj(bootstrap_script_dir, "bootstrap.bat"),
