@@ -2,7 +2,6 @@ from .base import *
 from . import (
     all_dependencies,
     tc_android_ndk,
-    aria2,
     tc_armhf,
     tc_musl,
     docoptcpp,
