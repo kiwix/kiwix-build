@@ -322,8 +322,8 @@ class Builder:
             module["buildsystem"] = self.flatpak_buildsystem
         if getattr(self, "subsource_dir", None):
             module["subdir"] = self.subsource_dir
-        if getattr(self, "flatpack_build_options", None):
-            module["build-options"] = self.flatpack_build_options
+        if getattr(self, "flatpak_build_options", None):
+            module["build-options"] = self.flatpak_build_options
         if getattr(self, "configure_options", ""):
             module["config-opts"] = list(self.configure_options)
 
@@ -390,12 +390,14 @@ class MakeBuilder(Builder):
     make_targets = []
     flatpak_buildsystem = None
 
+    install_strip_target = "install-strip"
+
     @property
     def make_install_targets(self):
         if self.buildEnv.configInfo.build in ("ios", "macos", "wasm"):
             yield "install"
         else:
-            yield "install-strip"
+            yield self.install_strip_target
 
     @property
     def all_configure_options(self):
@@ -462,6 +464,14 @@ class MakeBuilder(Builder):
 
 class CMakeBuilder(MakeBuilder):
     flatpak_buildsystem = "cmake"
+    install_strip_target = "install/strip"
+
+    @property
+    def make_install_targets(self):
+        if platform.system() == "Windows":
+            yield "install"
+        else:
+            yield from super().make_install_targets
 
     def _configure(self, context):
         context.try_skip(self.build_path)
@@ -485,7 +495,7 @@ class CMakeBuilder(MakeBuilder):
 
     def set_flatpak_buildsystem(self, module):
         super().set_flatpak_buildsystem(module)
-        module["buildir"] = True
+        module["builddir"] = True
 
 
 class QMakeBuilder(MakeBuilder):

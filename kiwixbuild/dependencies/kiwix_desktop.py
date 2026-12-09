@@ -14,7 +14,7 @@ class KiwixDesktop(Dependency):
     class Builder(QMakeBuilder):
         configure_env = None
 
-        flatpack_build_options = {"env": {"QMAKEPATH": "/app"}}
+        flatpak_build_options = {"env": {"QMAKEPATH": "/app"}}
 
         @classmethod
         def get_dependencies(cls, configInfo, allDeps):
