@@ -467,6 +467,46 @@ class CMakeBuilder(MakeBuilder):
     install_strip_target = "install/strip"
 
     @property
+    def build_type(self):
+        if platform.system() == "Windows":
+            return "Release"
+        return "Release" if option("make_release") else "Debug"
+
+    def _compile(self, context):
+        context.try_skip(self.build_path)
+        command = [
+            *neutralEnv("cmake_command"),
+            "--build",
+            self.build_path,
+            "--config",
+            self.build_type,
+            "--parallel",
+            "4",
+        ]
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
+        run_command(command, self.build_path, context, env=env)
+
+    def _install(self, context):
+        context.try_skip(self.build_path)
+        command = [
+            *neutralEnv("cmake_command"),
+            "--build",
+            self.build_path,
+            "--config",
+            self.build_type,
+            "--target",
+            *self.make_install_targets,
+            "--parallel",
+            "4",
+        ]
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
+        run_command(command, self.build_path, context, env=env)
+
+    @property
     def make_install_targets(self):
         if platform.system() == "Windows":
             yield "install"
@@ -478,9 +518,15 @@ class CMakeBuilder(MakeBuilder):
         cross_options = []
         if not self.target.force_native_build and self.buildEnv.cmake_crossfile:
             cross_options += [f"-DCMAKE_TOOLCHAIN_FILE={self.buildEnv.cmake_crossfile}"]
+        build_type_option = (
+            []
+            if platform.system() == "Windows"
+            else [f"-DCMAKE_BUILD_TYPE={self.build_type}"]
+        )
         command = [
             *neutralEnv("cmake_command"),
             *self.configure_options,
+            *build_type_option,
             "-DCMAKE_VERBOSE_MAKEFILE:BOOL=ON",
             f"-DCMAKE_INSTALL_PREFIX={self.buildEnv.install_dir}",
             f"-DCMAKE_INSTALL_LIBDIR={self.buildEnv.libprefix}",
