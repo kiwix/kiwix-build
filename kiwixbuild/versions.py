@@ -33,7 +33,7 @@ release_versions = {
 
 # This is the "version" of the whole base_deps_versions dict.
 # Change this when you change base_deps_versions.
-base_deps_meta_version = "29"
+base_deps_meta_version = "30"
 
 base_deps_versions = {
     "zlib": "1.3.1",
@@ -43,7 +43,7 @@ base_deps_versions = {
     "uuid": "1.47.3",
     "xapian-core": "1.4.26",
     "mustache": "4.1",
-    "pugixml": "1.15",
+    "pugixml": "1.16",
     "libmicrohttpd": "0.9.76",
     "gumbo": "0.14.1",
     "icu4c": "73.2",

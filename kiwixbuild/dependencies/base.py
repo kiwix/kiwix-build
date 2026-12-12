@@ -466,6 +466,36 @@ class CMakeBuilder(MakeBuilder):
     flatpak_buildsystem = "cmake"
     install_strip_target = "install/strip"
 
+    def _compile(self, context):
+        context.try_skip(self.build_path)
+        command = [
+            *neutralEnv("cmake_command"),
+            "--build",
+            self.build_path,
+            "--parallel",
+            "4",
+        ]
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
+        run_command(command, self.build_path, context, env=env)
+
+    def _install(self, context):
+        context.try_skip(self.build_path)
+        command = [
+            *neutralEnv("cmake_command"),
+            "--build",
+            self.build_path,
+            "--target",
+            *self.make_install_targets,
+            "--parallel",
+            "4",
+        ]
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
+        run_command(command, self.build_path, context, env=env)
+
     @property
     def make_install_targets(self):
         if platform.system() == "Windows":
