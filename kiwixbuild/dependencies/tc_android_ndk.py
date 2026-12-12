@@ -22,7 +22,7 @@ class android_ndk(Dependency):
 
         @property
         def source_dir(self):
-            return self.target.full_name()
+            return self.target.fetch_name()
 
         patches = [
             "android-ndk-r23c-linux-x86_64.patch",

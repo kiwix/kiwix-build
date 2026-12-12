@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import sys
 from collections import OrderedDict
 from .buildenv import *
@@ -6,12 +8,16 @@ from .configs import ConfigInfo
 from .utils import remove_duplicates, StopBuild, colorize
 from .dependencies import Dependency
 from .packages import PACKAGE_NAME_MAPPERS
+from .versions import release_versions
 from ._global import (
     neutralEnv,
     option,
     add_target_step,
     get_target_step,
     target_steps,
+    set_project_version,
+    get_project_version,
+    project_versions
 )
 from . import _global
 
@@ -98,17 +104,27 @@ class Builder:
                 add_target_step(stepDef, builder)
 
     def prepare_sources(self):
-        if option("skip_source_prepare"):
-            print(colorize("SKIP"))
-            return
-
         sourceDefs = remove_duplicates(
             tDef for tDef in target_steps() if tDef[0] == "source"
         )
         for sourceDef in sourceDefs:
-            print("prepare sources {} :".format(sourceDef[1]))
             source = get_target_step(sourceDef)
-            source.prepare()
+
+            if not option("skip_source_prepare"):
+                print("prepare sources {} :".format(sourceDef[1]))
+                
+                source.prepare()
+            
+            # read and record project version from source
+            if sourceDef[1] in release_versions:
+                set_project_version(sourceDef[1], source.read_version())
+
+        if option("skip_source_prepare"):
+            print(colorize("SKIP"))
+
+    def export_project_versions(self):
+        fpath = Path(neutralEnv("source_dir")) / "latest_run.json"
+        fpath.write_text(json.dumps(project_versions()))
 
     def build(self):
         builderDefs = (tDef for tDef in target_steps() if tDef[0] != "source")
@@ -118,7 +134,11 @@ class Builder:
                 print("make dist {} ({}):".format(builder.name, builderDef[0]))
                 builder.make_dist()
                 continue
-            print("build {} ({}):".format(builder.name, builderDef[0]))
+            version = get_project_version(builderDef[1])
+            if version:
+                print(f"build {builder.name} {version} ({builderDef[0]})")
+            else:
+                print("build {} ({}):".format(builder.name, builderDef[0]))
             add_target_step(builderDef, builder)
             builder.build()
 
@@ -205,6 +225,7 @@ class Builder:
                 config.finalize_setup()
             print("[PREPARE]")
             self.prepare_sources()
+            self.export_project_versions()
             print("[BUILD]")
             self.build()
             # No error, clean intermediate file at end of build if needed.

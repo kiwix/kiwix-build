@@ -4,6 +4,7 @@ import platform
 _neutralEnv = None
 _options = None
 _target_steps = _OrderedDict()
+_project_versions = _OrderedDict()
 
 
 def set_neutralEnv(env):
@@ -38,3 +39,19 @@ def get_target_step(key, default_context=None):
 
 def target_steps():
     return _target_steps
+
+
+def get_project_ref(project: str) -> str | None:
+    try:
+        return option(f"ref_{project.replace('-', '_')}")
+    except AttributeError:
+        return None
+
+def set_project_version(project, version):
+    _project_versions[project] = version
+
+def get_project_version(project) -> str | None:
+    return _project_versions.get(project)
+
+def project_versions() -> dict[str, str]:
+    return _project_versions

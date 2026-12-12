@@ -1,13 +1,49 @@
 name: CI
 
 on:
- push:
- schedule:
-   - cron: '0 1 * * *'
+  push:
+  schedule:
+  - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      dev_branch:
+        description: 'name of the folder in dev_preview to upload archives to. No upload if omitted.'
+        type: string
+        required: false
+      ref_libzim:
+        description: 'libzim version to built: branch name or tag. Workflow defaults if omitted.'
+        type: string
+        required: false
+      ref_libkiwix:
+        description: 'libkiwix version to built: branch name or tag. Workflow defaults if omitted.'
+        type: string
+        required: false
+      ref_kiwix_tools:
+        description: 'kiwix-tools version to built: branch name or tag. Workflow defaults if omitted.'
+        type: string
+        required: false
+      ref_zim_tools:
+        description: 'zim-tools version to built: branch name or tag. Workflow defaults if omitted.'
+        type: string
+        required: false
+      ref_kiwix_desktop:
+        description: 'kiwix-desktop version to built: branch name or tag. Workflow defaults if omitted.'
+        type: string
+        required: false
 
 env:
   # Uploads need secrets that forks don't have; see .github/scripts/common.py
   KIWIX_FILE_UPLOAD_ENABLED: ${{ github.repository == 'kiwix/kiwix-build' }}
+
+  # versions to build, as ref name: a tag or branch name
+  # /!\ missing environ defaults to `main`
+  # /!\ project names with underscores instead of dashes
+  REF_libzim: ${{ case(inputs.ref_libzim != '', inputs.ref_libzim, '9.8.2') }}
+  REF_libkiwix: ${{ case(inputs.ref_libkiwix != '', inputs.ref_libkiwix, '14.2.1') }}
+  REF_kiwix_tools: ${{ case(inputs.ref_kiwix_tools != '', inputs.ref_kiwix_tools, '3.8.2') }}
+  REF_zim_tools: ${{ case(inputs.ref_zim_tools != '', inputs.ref_zim_tools, '3.8.0') }}
+  REF_kiwix_desktop: ${{ case(inputs.ref_kiwix_desktop != '', inputs.ref_kiwix_desktop, '2.5.1') }}
+  DEV_BRANCH: ${{ case(inputs.dev_branch != '', inputs.dev_branch, '') }}
 
 jobs:
   Windows:

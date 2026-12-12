@@ -1,3 +1,4 @@
+from pathlib import Path
 import sys
 from collections import OrderedDict
 from .buildenv import *
@@ -6,12 +7,14 @@ from .configs import ConfigInfo
 from .utils import remove_duplicates, run_command, StopBuild, Context
 from .dependencies import Dependency
 from .packages import PACKAGE_NAME_MAPPERS
-from .versions import base_deps_versions
+from .versions import base_deps_versions, release_versions
 from ._global import (
     neutralEnv,
     option,
     add_target_step,
     get_target_step,
+    project_versions,
+    set_project_version,
     target_steps,
 )
 from . import _global
@@ -26,7 +29,6 @@ from .dependencies.base import (
     MakeBuilder,
     SCRIPT_DIR,
 )
-import json
 from shutil import copyfile
 from urllib.parse import urlparse
 from urllib.request import urlopen
@@ -283,6 +285,10 @@ class FlatpakBuilder:
         manifest_path = pj(self.config.buildEnv.build_dir, manifest_name)
         with open(manifest_path, "w") as f:
             f.write(json.dumps(manifest, indent=4))
+
+        # record versions
+        fpath = Path(neutralEnv("source_dir")) / "latest_run.json"
+        fpath.write_text(json.dumps(project_versions()))
 
     def _copy_patch_file(self, fname):
         path = pj(SCRIPT_DIR, "patches", fname)
