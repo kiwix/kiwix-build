@@ -159,9 +159,7 @@ EXPORT_FILES = {
             "lib/*/libkiwix.so.{version}".format(
                 version=major_version(main_project_versions["libkiwix"])
             ),
-            "lib/libkiwix.{}.dylib".format(
-                major_version(main_project_versions["libkiwix"])
-            ),
+            "lib/libkiwix.*.dylib",
             "bin/kiwix-{version}.dll".format(
                 version=major_version(main_project_versions["libkiwix"])
             ),
@@ -647,13 +645,13 @@ def update_flathub_git():
 
 def fix_macos_rpath(project):
     base_dir, export_files = EXPORT_FILES[project]
-    for file in filter(lambda f: f.endswith(".dylib"), export_files):
-        lib = base_dir / file
-        if lib.is_symlink():
-            continue
-        command = ["install_name_tool", "-id", lib.name, str(lib)]
-        print_message("call {}", " ".join(command))
-        subprocess.check_call(command, env=os.environ)
+    for pattern in filter(lambda f: f.endswith(".dylib"), export_files):
+        for lib in base_dir.glob(pattern):
+            if lib.is_symlink():
+                continue
+            command = ["install_name_tool", "-id", lib.name, str(lib)]
+            print_message("call {}", " ".join(command))
+            subprocess.check_call(command, env=os.environ)
 
 
 def trigger_workflow(repo, workflow="docker.yml", ref="main", inputs=None):
