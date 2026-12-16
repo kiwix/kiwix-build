@@ -10,6 +10,7 @@ from .dependencies import Dependency
 from .packages import PACKAGE_NAME_MAPPERS
 from .versions import release_versions
 from ._global import (
+    get_project_ref,
     neutralEnv,
     option,
     add_target_step,
@@ -135,8 +136,9 @@ class Builder:
                 builder.make_dist()
                 continue
             version = get_project_version(builderDef[1])
-            if version:
-                print(f"build {builder.name} {version} ({builderDef[0]})")
+            ref = get_project_ref(builderDef[1])
+            if version or ref:
+                print(f"build {builder.name} {version=} {ref=} ({builderDef[0]})")
             else:
                 print("build {} ({}):".format(builder.name, builderDef[0]))
             add_target_step(builderDef, builder)
