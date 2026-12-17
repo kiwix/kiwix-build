@@ -20,7 +20,7 @@ class emsdk(Dependency):
 
         @property
         def source_dir(self):
-            return self.target.full_name()
+            return self.target.fetch_name()
 
     class Builder(Builder):
         @property

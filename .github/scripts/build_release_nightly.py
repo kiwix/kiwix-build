@@ -3,8 +3,8 @@
 import os
 
 from common import (
+    get_project_version,
     run_kiwix_build,
-    main_project_versions,
     release_versions,
     make_archive,
     create_desktop_image,
@@ -58,7 +58,7 @@ if MAKE_RELEASE:
         run_kiwix_build(
             target, config=COMPILE_CONFIG, make_release=MAKE_RELEASE, make_dist=True
         )
-        full_target_name = "{}-{}".format(target, main_project_versions[target])
+        full_target_name = "{}-{}".format(target, get_project_version(target))
         if target == "kiwix-desktop":
             archive = BASE_DIR / full_target_name / "{}.tar.gz".format(full_target_name)
         else:
