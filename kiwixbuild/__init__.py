@@ -14,9 +14,12 @@ from .flatpak_builder import FlatpakBuilder
 from . import _global
 from . import buildenv
 from .versions import release_versions
+from .utils import get_latest_release_for
+
 
 def get_default_ref_from_env(project: str) -> str:
     return os.getenv(f"REF_{project.replace('-', '_')}") or "main"
+
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -164,7 +167,8 @@ def parse_args():
                 f"{project} version to fetch and build. "
                 f"Defaults to the value of the envvar REF_{project.replace('-', '_')} "
                 f"(current value: `{get_default_ref_from_env(project)}`) "
-                "or `main` if that envvar is not set."
+                "or `main` if that envvar is not set. "
+                "Special value `+latest` uses latest release from Gihub"
             )
         )
 
@@ -180,6 +184,11 @@ def parse_args():
 
 def main():
     options = parse_args()
+    # convert +release special value for --with option into actual value
+    for project in release_versions:
+        if getattr(options, f"ref_{project.replace('-', '_')}").lower() == "+release":
+            setattr(options, f"ref_{project.replace('-', '_')}", get_latest_release_for(project))
+
     options.working_dir = os.path.abspath(options.working_dir)
     _global.set_options(options)
     neutralEnv = buildenv.NeutralEnv(options.get_build_dir)
