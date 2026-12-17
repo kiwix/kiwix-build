@@ -466,12 +466,20 @@ class CMakeBuilder(MakeBuilder):
     flatpak_buildsystem = "cmake"
     install_strip_target = "install/strip"
 
+    @property
+    def build_type(self):
+        if platform.system() == "Windows":
+            return "Release"
+        return "Release" if option("make_release") else "Debug"
+
     def _compile(self, context):
         context.try_skip(self.build_path)
         command = [
             *neutralEnv("cmake_command"),
             "--build",
             self.build_path,
+            "--config",
+            self.build_type,
             "--parallel",
             "4",
         ]
@@ -486,6 +494,8 @@ class CMakeBuilder(MakeBuilder):
             *neutralEnv("cmake_command"),
             "--build",
             self.build_path,
+            "--config",
+            self.build_type,
             "--target",
             *self.make_install_targets,
             "--parallel",
@@ -511,6 +521,7 @@ class CMakeBuilder(MakeBuilder):
         command = [
             *neutralEnv("cmake_command"),
             *self.configure_options,
+            f"-DCMAKE_BUILD_TYPE={self.build_type}",
             "-DCMAKE_VERBOSE_MAKEFILE:BOOL=ON",
             f"-DCMAKE_INSTALL_PREFIX={self.buildEnv.install_dir}",
             f"-DCMAKE_INSTALL_LIBDIR={self.buildEnv.libprefix}",

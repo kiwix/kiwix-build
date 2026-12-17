@@ -44,6 +44,12 @@ class AndroidConfigInfo(ConfigInfo):
     def install_path(self):
         return self.ndk_builder.install_path
 
+    @property
+    def compiler_target(self):
+        # ARMv7's Clang target triple differs from the standalone toolchain prefix.
+        triple = "armv7a-linux-androideabi" if self.arch == "arm" else self.arch_full
+        return "{}{}".format(triple, self.ndk_builder.api)
+
     def get_cross_config(self):
         extra_libs = [
             "-llog",
@@ -62,6 +68,9 @@ class AndroidConfigInfo(ConfigInfo):
             "install_path": self.install_path,
             "binaries": self.binaries(),
             "root_path": pj(self.install_path, "sysroot"),
+            # CMake uses this as the Android target API level.
+            "system_version": self.ndk_builder.api,
+            "compiler_target": self.compiler_target,
             "extra_libs": extra_libs,
             "extra_cflags": extra_cflags,
             "host_machine": {
