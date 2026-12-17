@@ -15,6 +15,7 @@ from ._global import (
     option,
     add_target_step,
     get_target_step,
+    project_refs,
     target_steps,
     set_project_version,
     get_project_version,
@@ -125,7 +126,8 @@ class Builder:
 
     def export_project_versions(self):
         fpath = Path(neutralEnv("source_dir")) / "latest_run.json"
-        fpath.write_text(json.dumps(project_versions()))
+        payload = {"version": project_versions(), "ref": project_refs()}
+        fpath.write_text(json.dumps(payload))
 
     def build(self):
         builderDefs = (tDef for tDef in target_steps() if tDef[0] != "source")

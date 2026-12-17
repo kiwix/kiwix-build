@@ -1,5 +1,7 @@
+import argparse
 from collections import OrderedDict as _OrderedDict
 import platform
+from .versions import release_versions
 
 _neutralEnv = None
 _options = None
@@ -47,6 +49,11 @@ def get_project_ref(project: str) -> str | None:
     except AttributeError:
         return None
 
+def set_project_ref(project: str, version: str):
+    if _options is None:  # outside kiwix-build, cli is not used
+        set_options(argparse.Namespace())
+    setattr(_options, f"ref_{project.replace('-', '_')}", version)
+
 def set_project_version(project, version):
     _project_versions[project] = version
 
@@ -55,3 +62,10 @@ def get_project_version(project) -> str | None:
 
 def project_versions() -> dict[str, str]:
     return _project_versions
+
+def project_refs() -> dict[str, str]:
+    return {
+        project: get_project_ref(project) # type: ignore
+        for project in release_versions
+        if get_project_ref(project)
+    } 

@@ -13,6 +13,7 @@ from ._global import (
     option,
     add_target_step,
     get_target_step,
+    project_refs,
     project_versions,
     set_project_version,
     target_steps,
@@ -288,7 +289,8 @@ class FlatpakBuilder:
 
         # record versions
         fpath = Path(neutralEnv("source_dir")) / "latest_run.json"
-        fpath.write_text(json.dumps(project_versions()))
+        payload = {"version": project_versions(), "ref": project_refs()}
+        fpath.write_text(json.dumps(payload))
 
     def _copy_patch_file(self, fname):
         path = pj(SCRIPT_DIR, "patches", fname)
