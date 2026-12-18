@@ -13,6 +13,8 @@
 #    - If project depedencies have not changed, set it to None and update the
 #     `(was ...)`.
 #    - Else, increment the value. If no value was present, see `(was ...)`.
+#
+# /!\ when releasing, you need to update the project ref to be used in CD.yaml
 
 release_versions = {
     "libzim": 1,  # Depends on base deps (was None)
