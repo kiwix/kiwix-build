@@ -2,12 +2,13 @@ name: CI
 
 on:
  push:
+ pull_request:
  schedule:
    - cron: '0 1 * * *'
 
 env:
-  # Uploads need secrets that forks don't have; see .github/scripts/common.py
-  KIWIX_FILE_UPLOAD_ENABLED: ${{ github.repository == 'kiwix/kiwix-build' }}
+  # Pull requests may contain untrusted code, so do not enable uploads for them.
+  KIWIX_FILE_UPLOAD_ENABLED: ${{ github.event_name != 'pull_request' && github.repository == 'kiwix/kiwix-build' }}
 
 jobs:
   Windows:
@@ -52,6 +53,7 @@ jobs:
       with:
         architecture: x64
     - name: secret
+      if: github.event_name != 'pull_request'
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
@@ -127,6 +129,7 @@ jobs:
         cd $HOME
         git clone https://github.com/${REP}
         cd ./${REP##*/}
+        git fetch origin "${GITHUB_REF}"
         git checkout --force ${GITHUB_SHA}
         pip3_extra_options=()
         if pip3 install --help|grep -qF -- --break-system-packages
@@ -146,6 +149,7 @@ jobs:
         fi
         pip3 install --user "${pip3_extra_options[@]}" paramiko
     - name: secret
+      if: github.event_name != 'pull_request'
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
@@ -214,6 +218,7 @@ jobs:
         cd $HOME
         git clone https://github.com/${REP}
         cd ./${REP##*/}
+        git fetch origin "${GITHUB_REF}"
         git checkout --force ${GITHUB_SHA}
         pip3 install --user --no-deps .
       env:
@@ -222,6 +227,7 @@ jobs:
       shell: bash
       run: pip3 install --user paramiko
     - name: secret
+      if: github.event_name != 'pull_request'
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
@@ -269,6 +275,7 @@ jobs:
         cd $HOME
         git clone https://github.com/${REP}
         cd ./${REP##*/}
+        git fetch origin "${GITHUB_REF}"
         git checkout --force ${GITHUB_SHA}
         pip3 install --user paramiko
         pip3 install --user --no-deps .
@@ -279,6 +286,7 @@ jobs:
         sudo apt-get update
         sudo apt-get install flatpak-builder ninja-build meson
     - name: secret
+      if: github.event_name != 'pull_request'
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
@@ -332,6 +340,7 @@ jobs:
         pip3 install meson==1.11.2 pytest requests distro paramiko
         pip3 install --no-deps $GITHUB_WORKSPACE
     - name: secret
+      if: github.event_name != 'pull_request'
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
