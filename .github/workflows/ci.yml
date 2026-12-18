@@ -9,23 +9,23 @@ on:
         type: string
         required: false
       ref_libzim:
-        description: 'libzim version to build: branch name or tag. Workflow defaults if omitted.'
+        description: 'libzim version to build: branch name or tag. Use `+release` for latest release. Defaults to `main` if omitted.'
         type: string
         required: false
       ref_libkiwix:
-        description: 'libkiwix version to build: branch name or tag. Workflow defaults if omitted.'
+        description: 'libkiwix version to build: branch name or tag. Use `+release` for latest release. Defaults to `main` if omitted.'
         type: string
         required: false
       ref_kiwix_tools:
-        description: 'kiwix-tools version to build: branch name or tag. Workflow defaults if omitted.'
+        description: 'kiwix-tools version to build: branch name or tag. Use `+release` for latest release. Defaults to `main` if omitted.'
         type: string
         required: false
       ref_zim_tools:
-        description: 'zim-tools version to build: branch name or tag. Workflow defaults if omitted.'
+        description: 'zim-tools version to build: branch name or tag. Use `+release` for latest release. Defaults to `main` if omitted.'
         type: string
         required: false
       ref_kiwix_desktop:
-        description: 'kiwix-desktop version to build: branch name or tag. Workflow defaults if omitted.'
+        description: 'kiwix-desktop version to build: branch name or tag. Use `+release` for latest release. Defaults to `main` if omitted.'
         type: string
         required: false
 
@@ -36,12 +36,13 @@ env:
   # versions to build, as ref name: a tag or branch name
   # /!\ missing environ defaults to `main`
   # /!\ project names with underscores instead of dashes
-  REF_libzim: ${{ case(inputs.ref_libzim != '', inputs.ref_libzim, '9.8.2') }}
-  REF_libkiwix: ${{ case(inputs.ref_libkiwix != '', inputs.ref_libkiwix, '14.2.1') }}
-  REF_kiwix_tools: ${{ case(inputs.ref_kiwix_tools != '', inputs.ref_kiwix_tools, '3.8.2') }}
-  REF_zim_tools: ${{ case(inputs.ref_zim_tools != '', inputs.ref_zim_tools, '3.8.0') }}
-  REF_kiwix_desktop: ${{ case(inputs.ref_kiwix_desktop != '', inputs.ref_kiwix_desktop, '2.5.1') }}
-  DEV_BRANCH: ${{ case(inputs.dev_branch != '', inputs.dev_branch, '') }}
+  # /!\ +release special value will instruct kiwix-build to use latest version from Github
+  REF_libzim: ${{ inputs.ref_libzim }}
+  REF_libkiwix: ${{ inputs.ref_libkiwix }}
+  REF_kiwix_tools: ${{ inputs.ref_kiwix_tools }}
+  REF_zim_tools: ${{ inputs.ref_zim_tools }}
+  REF_kiwix_desktop: ${{ inputs.ref_kiwix_desktop }}
+  DEV_BRANCH: ${{ inputs.dev_branch }}
 
 jobs:
   Windows:
