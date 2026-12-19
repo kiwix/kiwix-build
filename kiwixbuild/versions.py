@@ -17,7 +17,7 @@
 # /!\ when releasing, you need to update the project ref to be used in CD.yaml
 
 release_versions = {
-    "libzim": 0,  # Depends on base deps (was None)
+    "libzim": 0,  # Depends on base deps (was 0)
     "libkiwix": None,  # Depends on libzim (was 2)
     "kiwix-tools": None,  # Depends on libkiwix and libzim (was 0)
     "zim-tools": None,  # Depends on libzim (was 0)
