@@ -176,7 +176,7 @@ jobs:
       env:
         REP: ${{github.repository}}
     - name: fix environ refs for nightlies
-      run: python .github/scripts/request_main_if_not_releasing.py
+      run: python3 .github/scripts/request_main_if_not_releasing.py
     - name: secret
       shell: bash
       run: |
@@ -243,7 +243,7 @@ jobs:
       env:
         REP: ${{github.repository}}
     - name: fix environ refs for nightlies
-      run: python .github/scripts/request_main_if_not_releasing.py
+      run: python3 .github/scripts/request_main_if_not_releasing.py
     - name: secret
       shell: bash
       run: |
