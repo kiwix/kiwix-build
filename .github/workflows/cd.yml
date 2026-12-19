@@ -175,13 +175,13 @@ jobs:
         pip3 install --user --no-deps "${pip3_extra_options[@]}" .
       env:
         REP: ${{github.repository}}
-    - name: fix environ refs for nightlies
-      run: python3 kiwix-build/.github/scripts/request_main_if_not_releasing.py
     - name: secret
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
         chmod 600 $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
+    - name: fix environ refs for nightlies
+      run: python3 $HOME/kiwix-build/.github/scripts/request_main_if_not_releasing.py
     - name: Install QT
       if: ${{ matrix.config == 'native_dyn' }}
       uses: jurplel/install-qt-action@v4
@@ -242,13 +242,13 @@ jobs:
         pip3 install --user --no-deps .
       env:
         REP: ${{github.repository}}
-    - name: fix environ refs for nightlies
-      run: python3 kiwix-build/.github/scripts/request_main_if_not_releasing.py
     - name: secret
       shell: bash
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
         chmod 600 $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
+    - name: fix environ refs for nightlies
+      run: python3 $HOME/kiwix-build/.github/scripts/request_main_if_not_releasing.py
     - name: Ensure base deps
       shell: bash
       run: |
@@ -290,12 +290,6 @@ jobs:
         pip3 install --user --no-deps .
       env:
         REP: ${{github.repository}}
-    - name: fix environ refs for nightlies
-      run: python3 kiwix-build/.github/scripts/request_main_if_not_releasing.py
-    - name: Install flatpak tools
-      run: |
-        sudo apt-get update
-        sudo apt-get install flatpak-builder ninja-build meson
     - name: secret
       shell: bash
       run: |
@@ -303,6 +297,12 @@ jobs:
         chmod 600 $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
         echo "${{secrets.KIWIXBOT_GIT_SSH_KEY}}" > $KIWIXBOT_GIT_SSH_KEY_PATH
         chmod 600 $KIWIXBOT_GIT_SSH_KEY_PATH
+    - name: fix environ refs for nightlies
+      run: python3 $HOME/kiwix-build/.github/scripts/request_main_if_not_releasing.py
+    - name: Install flatpak tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install flatpak-builder ninja-build meson
     - name: Ensure base deps
       shell: bash
       run: |
