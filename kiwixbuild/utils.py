@@ -1,5 +1,6 @@
 import os.path
 import hashlib
+import json
 import tarfile, zipfile
 import tempfile
 import shutil
@@ -374,3 +375,12 @@ def run_command(command, cwd, context, *, env=None, input=None):
     finally:
         if log:
             log.close()
+
+
+def get_latest_release_for(project: str) -> str:
+    org = "openzim" if "zim" in project else "kiwix"
+    try:
+        with urllib.request.urlopen(f"https://api.github.com/repos/{org}/{project}/releases/latest") as response:
+            return json.loads(response.read())["name"]
+    except Exception as exc:
+        raise OSError(f"Unable to retrieve latest release name from Github API for {org}/{project}") from exc

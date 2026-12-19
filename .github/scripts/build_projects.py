@@ -2,6 +2,7 @@
 
 from build_definition import select_build_targets, BUILD
 from common import (
+    read_versions_from_fs,
     run_kiwix_build,
     make_archive,
     create_desktop_image,
@@ -14,6 +15,8 @@ from common import (
 
 for target in select_build_targets(BUILD):
     run_kiwix_build(target, config=COMPILE_CONFIG)
+    # read project versions guess in kiwix-build via its JSON export
+    read_versions_from_fs()
     if target == "kiwix-desktop":
         archive = create_desktop_image(make_release=False)
     else:

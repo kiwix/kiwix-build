@@ -11,6 +11,18 @@ env:
   # Uploads need secrets that forks don't have; see .github/scripts/common.py
   KIWIX_FILE_UPLOAD_ENABLED: ${{ github.repository == 'kiwix/kiwix-build' }}
 
+  # RELEASE-ONLY (on r_ prefix tag)
+  # versions to build when building release
+  # as ref name: a tag or branch name
+  # or using `+release` special value
+  # /!\ missing/empty environ defaults to `main`
+  # /!\ project names with underscores instead of dashes
+  REF_libzim: 9.8.2
+  REF_libkiwix: 14.2.1
+  REF_kiwix_tools: 3.8.2
+  REF_zim_tools: 3.8.0
+  REF_kiwix_desktop: 2.5.1
+
 jobs:
   Windows:
     strategy:
@@ -32,6 +44,8 @@ jobs:
       uses: actions/setup-python@v6
       with:
         python-version: '3.13'
+    - name: fix environ refs for nightlies
+      run: python .github\\scripts\\request_main_if_not_releasing.py
     - name: Install packages
       run: |
         choco.exe install pkgconfiglite ninja
@@ -161,6 +175,8 @@ jobs:
         pip3 install --user --no-deps "${pip3_extra_options[@]}" .
       env:
         REP: ${{github.repository}}
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: secret
       shell: bash
       run: |
@@ -226,6 +242,8 @@ jobs:
         pip3 install --user --no-deps .
       env:
         REP: ${{github.repository}}
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: secret
       shell: bash
       run: |
@@ -272,6 +290,8 @@ jobs:
         pip3 install --user --no-deps .
       env:
         REP: ${{github.repository}}
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: Install flatpak tools
       run: |
         sudo apt-get update
@@ -326,6 +346,8 @@ jobs:
       uses: actions/setup-python@v6
       with:
         python-version: '3.13'
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: Install packages
       run:
         brew install automake # ninja
@@ -387,6 +409,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: Install Python modules
       shell: bash
       run: |

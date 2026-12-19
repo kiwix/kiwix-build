@@ -9,6 +9,7 @@ from kiwixbuild.versions import base_deps_meta_version
 
 from common import (
     print_message,
+    read_versions_from_fs,
     run_kiwix_build,
     upload,
     make_deps_archive,
@@ -60,6 +61,8 @@ def main():
         else:
             print_message("Cannot get archive. Build dependencies")
             run_kiwix_build("alldependencies", config=COMPILE_CONFIG)
+            # read project versions guess in kiwix-build via its JSON export
+            read_versions_from_fs()
             archive_file = make_deps_archive(name=base_dep_archive_name, full=True)
             upload(archive_file, "kiwix-build@tmp.kiwix.org:30522", "/data/tmp/ci")
             os.remove(str(archive_file))

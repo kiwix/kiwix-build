@@ -15,6 +15,7 @@ if platform.system() == "Windows":
 
     class Icu(Dependency):
         name = "icu4c"
+        major = "74"
 
         class Source(ReleaseDownload):
             archive = Remotefile(
@@ -116,6 +117,7 @@ else:
 
     class Icu(Dependency):
         name = "icu4c"
+        major = "73"
 
         class Source(ReleaseDownload):
             archive_src = Remotefile(

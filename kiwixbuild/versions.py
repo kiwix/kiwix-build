@@ -1,13 +1,5 @@
 # This file reference all the versions of the depedencies we use in kiwix-build.
 
-main_project_versions = {
-    "libzim": "9.8.2",
-    "libkiwix": "14.2.1",
-    "kiwix-tools": "3.8.2",
-    "zim-tools": "3.8.0",
-    "kiwix-desktop": "2.5.1",
-}
-
 # This dictionary specifies what we need to build at each release process.
 # - Values are integer or None
 # - If a project is not in the dict (or None), the project is not released.
@@ -21,6 +13,8 @@ main_project_versions = {
 #    - If project depedencies have not changed, set it to None and update the
 #     `(was ...)`.
 #    - Else, increment the value. If no value was present, see `(was ...)`.
+#
+# /!\ when releasing, you need to update the project ref to be used in CD.yaml
 
 release_versions = {
     "libzim": 1,  # Depends on base deps (was None)
