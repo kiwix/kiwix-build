@@ -17,7 +17,7 @@ env:
   # or using `+release` special value
   # /!\ missing/empty environ defaults to `main`
   # /!\ project names with underscores instead of dashes
-  REF_libzim: 9.9.0
+  REF_libzim: 9.9.1
   REF_libkiwix: 14.2.1
   REF_kiwix_tools: 3.8.2
   REF_zim_tools: 3.8.0
