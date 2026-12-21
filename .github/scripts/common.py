@@ -213,8 +213,6 @@ def validate_archive(project, make_release, platform_name, base_dir, files_to_ar
 
     osname = platform_name.split("-", 1)[0]
     has_dyn = COMPILE_CONFIG.rsplit("_", 1)[-1] in ("dyn", "mixed")
-    # Icu is not respecting base_deps_versions
-    # major_version(base_deps_versions["icu4c"])
     icu_major = Icu.major
 
     expected_files: list[str] = []
