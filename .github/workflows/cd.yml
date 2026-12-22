@@ -11,6 +11,18 @@ env:
   # Uploads need secrets that forks don't have; see .github/scripts/common.py
   KIWIX_FILE_UPLOAD_ENABLED: ${{ github.repository == 'kiwix/kiwix-build' }}
 
+  # RELEASE-ONLY (on r_ prefix tag)
+  # versions to build when building release
+  # as ref name: a tag or branch name
+  # or using `+release` special value
+  # /!\ missing/empty environ defaults to `main`
+  # /!\ project names with underscores instead of dashes
+  REF_libzim: 9.9.1
+  REF_libkiwix: 15.0.0
+  REF_kiwix_tools: 4.0.0
+  REF_zim_tools: 3.8.0
+  REF_kiwix_desktop: 2.5.1
+
 jobs:
   Windows:
     strategy:
@@ -32,6 +44,8 @@ jobs:
       uses: actions/setup-python@v6
       with:
         python-version: '3.13'
+    - name: fix environ refs for nightlies
+      run: python .github\\scripts\\request_main_if_not_releasing.py
     - name: Install packages
       run: |
         choco.exe install pkgconfiglite ninja
@@ -166,6 +180,8 @@ jobs:
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
         chmod 600 $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
+    - name: fix environ refs for nightlies
+      run: python3 $HOME/kiwix-build/.github/scripts/request_main_if_not_releasing.py
     - name: Install QT
       if: ${{ matrix.config == 'native_dyn' }}
       uses: jurplel/install-qt-action@v4
@@ -231,6 +247,8 @@ jobs:
       run: |
         echo "${{secrets.KIWIXBUILD_FILE_UPLOAD_KEY}}" > $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
         chmod 600 $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
+    - name: fix environ refs for nightlies
+      run: python3 $HOME/kiwix-build/.github/scripts/request_main_if_not_releasing.py
     - name: Ensure base deps
       shell: bash
       run: |
@@ -272,10 +290,6 @@ jobs:
         pip3 install --user --no-deps .
       env:
         REP: ${{github.repository}}
-    - name: Install flatpak tools
-      run: |
-        sudo apt-get update
-        sudo apt-get install flatpak-builder ninja-build meson
     - name: secret
       shell: bash
       run: |
@@ -283,6 +297,12 @@ jobs:
         chmod 600 $KIWIX_FILE_UPLOAD_SSH_KEY_PATH
         echo "${{secrets.KIWIXBOT_GIT_SSH_KEY}}" > $KIWIXBOT_GIT_SSH_KEY_PATH
         chmod 600 $KIWIXBOT_GIT_SSH_KEY_PATH
+    - name: fix environ refs for nightlies
+      run: python3 $HOME/kiwix-build/.github/scripts/request_main_if_not_releasing.py
+    - name: Install flatpak tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install flatpak-builder ninja-build meson
     - name: Ensure base deps
       shell: bash
       run: |
@@ -307,7 +327,7 @@ jobs:
           - macos_arm64_static
           - macos_arm64_mixed
           - apple_all_static
-    runs-on: macos-26
+    runs-on: xcode-27
     env:
       KIWIX_FILE_UPLOAD_SSH_KEY_PATH: /tmp/kiwix_file_upload_key
       OS_NAME: macos
@@ -317,15 +337,17 @@ jobs:
       KEYCHAIN_PASSWORD: mysecretpassword
       KEYCHAIN_PROFILE: build-profile
     steps:
-    - name: Set Xcode version (16.1)
-      # https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md#xcode
-      run: sudo xcode-select -s /Applications/Xcode_26.5.app
+    - name: Set Xcode version (27.1)
+      # https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md
+      run: sudo xcode-select -s /Applications/Xcode_27.1.app
     - name: Checkout code
       uses: actions/checkout@v6
     - name: Setup python 3.13
       uses: actions/setup-python@v6
       with:
         python-version: '3.13'
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: Install packages
       run:
         brew install automake # ninja
@@ -387,6 +409,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
+    - name: fix environ refs for nightlies
+      run: python .github/scripts/request_main_if_not_releasing.py
     - name: Install Python modules
       shell: bash
       run: |
