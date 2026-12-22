@@ -788,7 +788,9 @@ def trigger_docker_publish(target):
     if target not in ("zim-tools", "kiwix-tools"):
         return
 
-    version = get_postfix(target)
+    # read versions from environ as this is expected to only run from CD.yaml
+    # and the docker trigger job doesnt run kiwix-build at all
+    version = os.getenv(f"REF_{target.replace('-', '_')}") or ""
     repo = {"zim-tools": "openzim/zim-tools", "kiwix-tools": "kiwix/kiwix-tools"}.get(
         target
     )
