@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from common import (
+    release_versions,
     trigger_docker_publish,
     MAKE_RELEASE,
 )
@@ -14,4 +15,6 @@ else:
     docker_trigger = []
 
 for target in docker_trigger:
-    trigger_docker_publish(target)
+    # only trigger if releasing that particular target
+    if release_versions.get(target) is not None:
+        trigger_docker_publish(target)
