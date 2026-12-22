@@ -25,9 +25,18 @@ class OpenSSL(Dependency):
             env = self.get_env(
                 cross_comp_flags=True, cross_compilers=True, cross_path=True
             )
+            configInfo = self.buildEnv.configInfo
+            tool_bin = os.path.join(self.build_path, "bin")
+            ndk_bin = os.path.join(configInfo.install_path, "bin")
+            os.makedirs(tool_bin, exist_ok=True)
+            for tool in ("ar", "ranlib"):
+                link = os.path.join(tool_bin, f"{configInfo.arch_full}-{tool}")
+                if not os.path.lexists(link):
+                    os.symlink(os.path.join(ndk_bin, f"llvm-{tool}"), link)
+            env["PATH"].insert(0, tool_bin)
             for tool in ("CC", "AR", "RANLIB"):
                 env.pop(tool, None)
-            env["ANDROID_NDK_ROOT"] = self.buildEnv.configInfo.install_path
+            env["ANDROID_NDK_ROOT"] = configInfo.install_path
             return env
 
         def _configure(self, context):
