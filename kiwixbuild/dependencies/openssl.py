@@ -25,7 +25,8 @@ class OpenSSL(Dependency):
             env = self.get_env(
                 cross_comp_flags=True, cross_compilers=True, cross_path=True
             )
-            env.pop("CC", None)
+            for tool in ("CC", "AR", "RANLIB"):
+                env.pop(tool, None)
             env["ANDROID_NDK_ROOT"] = self.buildEnv.configInfo.install_path
             return env
 
