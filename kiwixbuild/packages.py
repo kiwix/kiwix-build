@@ -22,15 +22,6 @@ _debian_common = [
     "autopoint",
 ]
 
-_debian_qt5 = {
-    "COMMON": _debian_common + ["libbz2-dev", "libmagic-dev"],
-    "zlib": ["zlib1g-dev"],
-    "uuid": ["uuid-dev"],
-    "libmicrohttpd": ["libmicrohttpd-dev", "ccache"],
-    "qt": ["libqt5gui5", "qtbase5-dev", "qt5-default"],
-    "qtwebengine": ["qtwebengine5-dev"],
-}
-
 _debian_qt6 = {
     "COMMON": _debian_common,
     "zlib": ["zlib1g-dev"],
@@ -81,7 +72,7 @@ PACKAGE_NAME_MAPPERS = {
     "fedora_armhf_static": {"COMMON": _fedora_common},
     "fedora_armhf_dyn": {"COMMON": _fedora_common},
     "fedora_android": {"COMMON": _fedora_common},
-    "debian_native_dyn": _debian_qt5,
+    "debian_native_dyn": _debian_qt6,
     "debian_native_static": {
         "COMMON": _debian_common + ["libbz2-dev", "libmagic-dev"],
     },
