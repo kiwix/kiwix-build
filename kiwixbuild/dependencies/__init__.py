@@ -7,6 +7,7 @@ from . import (
     docoptcpp,
     tc_emsdk,
     tc_flatpak,
+    googletest,
     gumbo,
     icu4c,
     ios_fat_lib,
