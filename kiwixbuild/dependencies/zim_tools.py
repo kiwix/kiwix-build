@@ -1,4 +1,5 @@
 from .base import Dependency, GitClone, MesonBuilder
+from .googletest import googletest_deps
 from kiwixbuild._global import neutralEnv
 
 
@@ -14,6 +15,7 @@ class ZimTools(Dependency):
         @classmethod
         def get_dependencies(cls, configInfo, allDeps):
             base_deps = ["libzim", "docoptcpp", "mustache"]
+            base_deps += googletest_deps(configInfo)
             if neutralEnv("distname") != "Windows":
                 base_deps += ["libmagic", "gumbo"]
             return base_deps

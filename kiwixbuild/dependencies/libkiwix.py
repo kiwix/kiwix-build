@@ -1,6 +1,7 @@
 import shutil, os
 
 from .base import Dependency, GitClone, MesonBuilder
+from .googletest import googletest_deps
 from kiwixbuild.utils import pj, copy_tree
 from kiwixbuild._global import option, get_target_step, neutralEnv
 
@@ -14,17 +15,21 @@ class Libkiwix(Dependency):
         git_dir = "libkiwix"
 
     class Builder(MesonBuilder):
-        dependencies = [
-            "pugixml",
-            "libzim",
-            "zlib",
-            "libcurl",
-            "libmicrohttpd",
-            "icu4c",
-            "mustache",
-            "xapian-core",
-        ]
         strip_options = []
+
+        @classmethod
+        def get_dependencies(cls, configInfo, allDeps):
+            return [
+                "pugixml",
+                "libzim",
+                "zlib",
+                "libcurl",
+                "libmicrohttpd",
+                "icu4c",
+                "mustache",
+                "xapian-core",
+                *googletest_deps(configInfo),
+            ]
 
         @property
         def build_type(self):

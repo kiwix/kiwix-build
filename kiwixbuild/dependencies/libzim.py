@@ -1,4 +1,5 @@
 from .base import Dependency, GitClone, MesonBuilder
+from .googletest import googletest_deps
 from kiwixbuild._global import option, get_target_step, neutralEnv
 
 
@@ -23,8 +24,15 @@ class Libzim(Dependency):
         @classmethod
         def get_dependencies(cls, configInfo, allDeps):
             if neutralEnv("distname") == "Windows":
-                return ["zstd", "xapian-core", "icu4c", "zim-testing-suite"]
+                return [
+                    "zstd",
+                    "xapian-core",
+                    "icu4c",
+                    "zim-testing-suite",
+                    *googletest_deps(configInfo),
+                ]
             deps = ["lzma", "zstd", "xapian-core", "icu4c"]
+            deps += googletest_deps(configInfo)
             if configInfo.name not in ("flatpak", "wasm"):
                 deps.append("zim-testing-suite")
             return deps

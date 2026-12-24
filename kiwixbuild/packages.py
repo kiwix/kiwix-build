@@ -27,6 +27,7 @@ _debian_qt6 = {
     "zlib": ["zlib1g-dev"],
     "uuid": ["uuid-dev"],
     "libmicrohttpd": ["libmicrohttpd-dev", "ccache"],
+    "googletest": ["libgtest-dev"],
     "qt": ["qt6-base-dev", "qt6-base-dev-tools", "libqt6webenginecore6-bin", "libqt6svg6", "qtchooser"],
     "qtwebengine": ["qt6-webengine-dev"],
 }
@@ -55,12 +56,14 @@ PACKAGE_NAME_MAPPERS = {
         "zimlib": None,
         "file": ["file-devel"],
         "gumbo": ["gumbo-parser-devel"],
+        "googletest": ["gtest-devel"],
         "qt": ["qt5-qtbase-devel", "qt5-qtsvg"],
         "qtwebengine": ["qt5-qtwebengine-devel"],
     },
     "fedora_native_static": {
         "COMMON": _fedora_common + ["glibc-static", "libstdc++-static"],
         "lzma": ["xz-devel", "xz-static"],
+        "googletest": ["gtest-devel"],
         # Either there is no packages, or no static or too old
     },
     "fedora_i586_dyn": {
@@ -75,6 +78,7 @@ PACKAGE_NAME_MAPPERS = {
     "debian_native_dyn": _debian_qt6,
     "debian_native_static": {
         "COMMON": _debian_common + ["libbz2-dev", "libmagic-dev"],
+        "googletest": ["libgtest-dev"],
     },
     "debian_i586_dyn": {
         "COMMON": _debian_common
@@ -98,6 +102,7 @@ PACKAGE_NAME_MAPPERS = {
     "ubuntu_oracular_native_dyn": _debian_qt6,
     "ubuntu_native_static": {
         "COMMON": _debian_common + ["libbz2-dev", "libmagic-dev"],
+        "googletest": ["libgtest-dev"],
     },
     "Darwin_native_dyn": {
         "COMMON": ["autoconf", "automake", "libtool", "cmake", "pkg-config"],

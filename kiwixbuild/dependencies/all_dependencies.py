@@ -1,6 +1,7 @@
 from os import environ
 
 from .base import Dependency, NoopSource, NoopBuilder
+from .googletest import googletest_deps
 
 from kiwixbuild._global import neutralEnv
 
@@ -62,4 +63,5 @@ class AllBaseDependencies(Dependency):
                         and neutralEnv("distname") != "Darwin"
                     ):
                         base_deps += ["libtorrent"]
+            base_deps += googletest_deps(configInfo)
             return base_deps
