@@ -31,8 +31,9 @@ class Xapian(Dependency):
 
         class Source(ReleaseDownload):
             archive = Remotefile(
-                "xapian-core-1.4.23.tar.xz",
-                "30d3518172084f310dab86d262b512718a7f9a13635aaa1a188e61dc26b2288c",
+                "xapian-core-1.4.26.tar.xz",
+                "9e6a7903806966d16ce220b49377c9c8fad667c8f0ffcb23a3442946269363a7",
+                "https://oligarchy.co.uk/xapian/1.4.26/xapian-core-1.4.26.tar.xz",
             )
 
         class Builder(MakeBuilder):
