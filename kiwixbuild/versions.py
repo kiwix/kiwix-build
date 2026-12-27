@@ -27,7 +27,7 @@ release_versions = {
 
 # This is the "version" of the whole base_deps_versions dict.
 # Change this when you change base_deps_versions.
-base_deps_meta_version = "34"
+base_deps_meta_version = "37"
 
 base_deps_versions = {
     "zlib": "1.3.1",
@@ -49,4 +49,5 @@ base_deps_versions = {
     "emsdk": "3.1.41",
     "boost": "1.92.0",
     "libtorrent": "2.0.16",
+    "googletest": "1.18.0",
 }
