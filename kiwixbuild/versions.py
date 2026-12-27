@@ -25,9 +25,9 @@ release_versions = {
 }
 
 
-# This is the "version" of the whole base_deps_versions dict.
-# Change this when you change base_deps_versions.
-base_deps_meta_version = "34"
+# This is the version of the cached base dependencies.
+# Change this when base_deps_versions or the cached dependencies change.
+base_deps_meta_version = "35"
 
 base_deps_versions = {
     "zlib": "1.3.1",
