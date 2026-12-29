@@ -19,6 +19,7 @@ from . import (
     libmicrohttpd,
     libzim,
     lzma,
+    openssl,
     qt,
     pugixml,
     uuid,

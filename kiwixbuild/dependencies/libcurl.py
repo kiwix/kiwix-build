@@ -28,7 +28,12 @@ class LibCurl(Dependency):
         archives = [src_archive, meson_archive]
 
     class Builder(MesonBuilder):
-        dependencies = ["zlib"]
+        @classmethod
+        def get_dependencies(cls, configInfo, allDeps):
+            dependencies = ["zlib"]
+            if configInfo.build == "android":
+                dependencies.append("openssl")
+            return dependencies
 
         def get_features_to_disable(self):
             yield from (
@@ -61,10 +66,19 @@ class LibCurl(Dependency):
 
         @property
         def configure_options(self):
-            return tuple(
+            options = [
                 f"-D{p}=disabled"
                 for p in self.get_features_to_disable()
-            )
+            ]
+            if self.buildEnv.configInfo.build == "android":
+                options.extend(
+                    (
+                        "-Dssl=enabled",
+                        "-Dopenssl=enabled",
+                        "-Dca_path=/system/etc/security/cacerts",
+                    )
+                )
+            return tuple(options)
 
         def _test(self, context):
             context.skip("No Test")
