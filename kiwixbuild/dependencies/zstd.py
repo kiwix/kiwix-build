@@ -21,4 +21,11 @@ class zstd(Dependency):
         subsource_dir = "build/meson"
         build_type = "release"
         strip_options = []
-        configure_options = ["-Dbin_programs=false", "-Dbin_contrib=false"]
+
+        @property
+        def configure_options(self):
+            yield "-Dbin_programs=false"
+            yield "-Dbin_contrib=false"
+            if self.buildEnv.configInfo.build == "wasm":
+                # Otherwise, libzstd.pc passes `-pthread` on to libzim
+                yield "-Dmulti_thread=disabled"
