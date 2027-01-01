@@ -252,7 +252,9 @@ class AppleStaticAll(MetaConfigInfo):
         return AppleXCFramework.subConfigNames
 
     def add_targets(self, targetName, targets):
-        super().add_targets(targetName, targets)
+        subtargets = super().add_targets(targetName, targets)
+        if targetName == "alldependencies":
+            return subtargets
         return ConfigInfo.add_targets(self, "apple_xcframework", targets)
 
     def __str__(self):
