@@ -112,7 +112,7 @@ def parse_args():
     subgroup.add_argument(
         "--assume-packages-installed",
         action="store_true",
-        help="Assume the package to install to be aleady installed",
+        help="Assume required system packages are installed; skip checking and installing them",
     )
     subgroup.add_argument(
         "--android-arch",
