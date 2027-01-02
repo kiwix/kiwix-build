@@ -10,18 +10,24 @@ from kiwixbuild._global import get_target_step, neutralEnv
 import os, shutil
 import fileinput
 import platform
+from kiwixbuild.versions import base_deps_versions
+
+ICU_VERSION = base_deps_versions["icu4c"]
+ICU_MAJOR = ICU_VERSION.split(".")[0]
+UNICODE_VERSION = "18.0"
+ICU_RELEASE = f"https://github.com/unicode-org/icu/releases/download/release-{ICU_VERSION}"
 
 if platform.system() == "Windows":
 
     class Icu(Dependency):
         name = "icu4c"
-        major = "74"
+        major = ICU_MAJOR
 
         class Source(ReleaseDownload):
             archive = Remotefile(
-                "icu4c-74_1-Win64-MSVC2022.zip",
-                "",
-                "https://github.com/unicode-org/icu/releases/download/release-74-1/icu4c-74_1-Win64-MSVC2022.zip",
+                f"icu4c-{ICU_VERSION}-Win64-MSVC2026.zip",
+                "c4ae1cbadb4187007f76f8b1bcf3a10deb699395ab3c74df01362bfdfa0f1ac2",
+                f"{ICU_RELEASE}/icu4c-{ICU_VERSION}-Win64-MSVC2026.zip",
             )
 
         class Builder(BaseBuilder):
@@ -73,15 +79,15 @@ exec_prefix = ${{prefix}}
 libdir = ${{exec_prefix}}/lib
 includedir = ${{prefix}}/include
 baselibs = -lpthread -lm
-UNICODE_VERSION=15.0
+UNICODE_VERSION={unicode_version}
 ICUPREFIX=icu
 ICULIBSUFFIX=
 LIBICU=lib${{ICUPREFIX}}
-pkglibdir=${{libdir}}/icu${{ICULIBSUFFIX}}/74.1
-ICUDATA_NAME = icudt74l
+pkglibdir=${{libdir}}/icu${{ICULIBSUFFIX}}/{version}
+ICUDATA_NAME = icudt{major}l
 ICUDESC=International Components for Unicode
 
-Version: 74.1
+Version: {version}
 Cflags: -I${{includedir}}
 Description: International Components for Unicode: {libdesc}
 Name: {pkgname}
@@ -98,6 +104,9 @@ Libs: -L${{libdir}} {libs}"""
                     pj(pkg_config_dir, "icu-i18n.pc"),
                     pkg_config_template.format(
                         prefix=self.buildEnv.install_dir,
+                        version=ICU_VERSION,
+                        major=ICU_MAJOR,
+                        unicode_version=UNICODE_VERSION,
                         pkgname='icu-i18n',
                         libdesc='Internationalization library',
                         libs='-licuin -licuuc -licudt'
@@ -108,6 +117,9 @@ Libs: -L${{libdir}} {libs}"""
                     pj(pkg_config_dir, "icu-uc.pc"),
                     pkg_config_template.format(
                         prefix=self.buildEnv.install_dir,
+                        version=ICU_VERSION,
+                        major=ICU_MAJOR,
+                        unicode_version=UNICODE_VERSION,
                         pkgname='icu-uc',
                         libdesc='Common and Data libraries',
                         libs='-licuuc -licudt'
@@ -117,18 +129,18 @@ else:
 
     class Icu(Dependency):
         name = "icu4c"
-        major = "73"
+        major = ICU_MAJOR
 
         class Source(ReleaseDownload):
             archive_src = Remotefile(
-                "icu4c-73_2-src.tgz",
-                "818a80712ed3caacd9b652305e01afc7fa167e6f2e94996da44b90c2ab604ce1",
-                "https://github.com/unicode-org/icu/releases/download/release-73-2/icu4c-73_2-src.tgz",
+                f"icu4c-{ICU_VERSION}-sources.tgz",
+                "06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99",
+                f"{ICU_RELEASE}/icu4c-{ICU_VERSION}-sources.tgz",
             )
             archive_data = Remotefile(
-                "icu4c-73_2-data.zip",
-                "ca1ee076163b438461e484421a7679fc33a64cd0a54f9d4b401893fa1eb42701",
-                "https://github.com/unicode-org/icu/releases/download/release-73-2/icu4c-73_2-data.zip",
+                f"icu4c-{ICU_VERSION}-data.zip",
+                "b3a430009bb5fab77b1a4b98fab85cc8f887e26d4e4166121724298ae14d7224",
+                f"{ICU_RELEASE}/icu4c-{ICU_VERSION}-data.zip",
             )
 
             archives = [archive_src, archive_data]

@@ -10,7 +10,7 @@ diff -ur icu4c-56_1/source/config/mh-mingw icu4c-56_1.patched/source/config/mh-m
 +STATIC_PREFIX =
 +
  # Static library prefix and file extension
- LIBSICU = lib$(LIBPREFIX)$(STATIC_PREFIX)$(ICUPREFIX)
+ LIBSICU = $(LIBPREFIX)$(STATIC_PREFIX)$(ICUPREFIX)
  A = a
 diff -ur icu4c-56_1/source/config/mh-mingw64 icu4c-56_1.patched/source/config/mh-mingw64
 --- icu4c-56_1/source/config/mh-mingw64	2015-10-08 05:54:30.000000000 +0200
